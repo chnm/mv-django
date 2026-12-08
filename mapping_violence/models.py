@@ -526,7 +526,7 @@ class Crime(models.Model):
         User,
         null=True,
         blank=True,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
         related_name="created_by",
         verbose_name="Created by",
     )
@@ -537,7 +537,7 @@ class Crime(models.Model):
     )
     updated_by = models.ForeignKey(
         User,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="updated_by",
@@ -613,7 +613,7 @@ class CrimeImage(models.Model):
 class PersonRelationTypeManager(models.Manager):
     def get_by_natural_key(self, name):
         "natural key lookup, based on name"
-        return self.get(name_en=name)
+        return self.get(name=name)
 
 
 class PersonRelationType(models.Model):
@@ -655,6 +655,9 @@ class PersonRelationType(models.Model):
 
     def __str__(self):
         return self.name
+
+    def natural_key(self):
+        return (self.name,)
 
     def relation_set(self):
         # own relationships QuerySet as required by MergeRelationTypesMixin
