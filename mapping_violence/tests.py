@@ -7,6 +7,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.messages.storage.fallback import FallbackStorage
+from django.core import serializers
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.test.client import RequestFactory
@@ -20,6 +21,7 @@ from mapping_violence.models import (
     ExternalPersonIdentifier,
     ImportBatch,
     Person,
+    PersonRelationType,
     SourceDataset,
     StatusLog,
     Weapon,
@@ -918,3 +920,29 @@ class CrimeFilterSearchTestCase(TestCase):
         )
         rows = list(csv.DictReader(StringIO(content)))
         self.assertEqual([r["Number"] for r in rows], ["S-001"])
+
+
+class UserDeletionPreservesCrimeTestCase(TestCase):
+    def test_deleting_user_keeps_crime_and_clears_attribution(self):
+        user = get_user_model().objects.create_user(username="editor")
+        crime = Crime.objects.create(number="U-1", input_by=user, updated_by=user)
+
+        user.delete()
+
+        crime.refresh_from_db()
+        self.assertIsNone(crime.input_by)
+        self.assertIsNone(crime.updated_by)
+
+
+class PersonRelationTypeNaturalKeyTestCase(TestCase):
+    def test_natural_key_round_trip(self):
+        rel = PersonRelationType.objects.create(name="Sibling", category="I")
+        data = serializers.serialize("json", [rel], use_natural_primary_keys=True)
+        rel.delete()
+
+        obj = next(serializers.deserialize("json", data))
+        obj.save()
+
+        self.assertEqual(
+            PersonRelationType.objects.get_by_natural_key("Sibling").category, "I"
+        )
