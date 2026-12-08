@@ -193,6 +193,62 @@ def dataset_fingerprint(dataset):
     return hashlib.sha256(encoded).hexdigest()
 
 
+# Columns read straight from the row by hooks/widgets rather than declared as
+# resource fields. Keep in sync with _people_from_row and LocationWidget.
+ROW_ONLY_IMPORT_HEADERS = (
+    "Input by",
+    "Location",
+    "Victim_First_Name",
+    "Victim_External_IDs",
+    "Assailant_Last_Name",
+    "Assailant_Last",
+    "Assailant _ Last_Name",
+)
+
+
+def recognized_import_headers():
+    """Every header the canonical Crime importer reads, aliases included."""
+    return {
+        *canonical_import_headers(),
+        *CANONICAL_HEADER_ALIASES,
+        *ROW_ONLY_IMPORT_HEADERS,
+    }
+
+
+def check_for_dropped_columns(dataset):
+    """Raise ValueError if the import would discard a column that holds data.
+
+    Blank-header and unrecognized columns are dropped during normalization, so
+    a populated one would lose source data silently. Empty ones are harmless.
+    """
+    recognized = recognized_import_headers()
+    problems = []
+    for index, header in enumerate(dataset.headers or []):
+        name = str(header or "").strip()
+        if name in recognized:
+            continue
+        # Spreadsheet row numbers: the header is row 1.
+        filled_rows = [
+            row_number
+            for row_number, row in enumerate(dataset, start=2)
+            if not _is_blankish(row[index])
+        ]
+        if not filled_rows:
+            continue
+        label = f"'{name}'" if name else "(blank header)"
+        examples = ", ".join(str(n) for n in filled_rows[:3])
+        problems.append(
+            f"column {index + 1} {label}: {len(filled_rows)} filled cell(s), "
+            f"e.g. row(s) {examples}"
+        )
+    if problems:
+        raise ValueError(
+            "These columns hold data the importer would discard. Rename each "
+            "to a canonical header (see the Import Guide), or remove it from "
+            "the file if the data is not needed: " + "; ".join(problems) + "."
+        )
+
+
 def normalize_crime_dataset(dataset):
     """Normalize known spreadsheet headers before import-export validates them.
 
@@ -836,6 +892,7 @@ class CrimeResource(resources.ModelResource):
 
     def before_import(self, dataset, **kwargs):
         """Canonicalize headers before import-export checks import_id_fields."""
+        check_for_dropped_columns(dataset)
         self.normalization_summary = normalize_crime_dataset(dataset)
 
         # Rendering a field-by-field HTML diff for thousands of rows can exceed

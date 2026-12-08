@@ -946,3 +946,51 @@ class PersonRelationTypeNaturalKeyTestCase(TestCase):
         self.assertEqual(
             PersonRelationType.objects.get_by_natural_key("Sibling").category, "I"
         )
+
+
+class DroppedColumnCheckTestCase(TestCase):
+    """Populated columns the importer would discard must block the import (#84)."""
+
+    def _import(self, headers, *rows):
+        dataset = Dataset(headers=headers)
+        for row in rows:
+            dataset.append(row)
+        return CrimeResource().import_data(dataset, dry_run=True, raise_errors=False)
+
+    def _base_error(self, result):
+        self.assertTrue(result.has_errors())
+        return str(result.base_errors[0].error)
+
+    def test_populated_unknown_column_blocks_import(self):
+        result = self._import(
+            ["Number", "Crime", "Researcher_Notes"],
+            ["N-1", "assault", ""],
+            ["N-2", "assault", "check folio"],
+        )
+        message = self._base_error(result)
+        self.assertIn("column 3 'Researcher_Notes': 1 filled cell(s)", message)
+        self.assertIn("row(s) 3", message)
+        self.assertFalse(Crime.objects.exists())
+
+    def test_populated_blank_header_blocks_import_with_position(self):
+        result = self._import(["Number", "", "Crime"], ["N-1", "stray", "assault"])
+        self.assertIn("column 2 (blank header)", self._base_error(result))
+
+    def test_empty_unknown_and_blank_columns_are_harmless(self):
+        result = self._import(
+            ["Number", "Crime", "Notes", ""], ["N-1", "assault", "", "nan"]
+        )
+        self.assertFalse(result.has_errors())
+
+    def test_aliases_and_row_only_columns_are_recognized(self):
+        result = self._import(
+            [
+                "Case_number",
+                "Crime",
+                "Victim_First_Name",
+                "Victim_Last_Name",
+                "Location",
+            ],
+            ["N-1", "assault", "Marco", "Rossi", "Venice"],
+        )
+        self.assertFalse(result.has_errors())
