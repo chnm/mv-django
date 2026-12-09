@@ -3,7 +3,7 @@ from django.db.models import Q
 
 from locations.models import URBAN_RURAL_CHOICES, City, Location
 
-from .models import WEAPON_CATEGORY_CHOICES, Crime, Weapon
+from .models import STATUS_CHOICES, WEAPON_CATEGORY_CHOICES, Crime, Weapon
 from .search import crime_search_q
 
 
@@ -66,12 +66,14 @@ class CrimeFilter(django_filters.FilterSet):
     weapon_category = django_filters.ChoiceFilter(
         choices=WEAPON_CATEGORY_CHOICES,
         field_name="weapon__weapon_category",
+        distinct=True,  # weapon is M2M: a crime with two matches must appear once
         label="Weapon Category",
         empty_label="All Weapon Categories",
     )
 
     weapon_subcategory = django_filters.ChoiceFilter(
         field_name="weapon__weapon_subcategory",
+        distinct=True,
         label="Weapon Subcategory",
         empty_label="All Subcategories",
         choices=lambda: [
@@ -88,6 +90,16 @@ class CrimeFilter(django_filters.FilterSet):
         field_name="address__urban_rural",
         label="Urban/Rural",
         empty_label="All",
+    )
+
+    status = django_filters.ChoiceFilter(
+        choices=STATUS_CHOICES, label="Status", empty_label="All Statuses"
+    )
+
+    offense_category = django_filters.ChoiceFilter(
+        choices=Crime._meta.get_field("offense_category").choices,
+        label="Offense Category",
+        empty_label="All Offense Categories",
     )
 
     def filter_q(self, queryset, name, value):
@@ -154,4 +166,6 @@ class CrimeFilter(django_filters.FilterSet):
             "weapon_category",
             "weapon_subcategory",
             "urban_rural",
+            "status",
+            "offense_category",
         ]

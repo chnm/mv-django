@@ -42,6 +42,7 @@ Pre-commit hooks run ruff, ruff-format, isort, and djhtml automatically. When ho
 | `locations` | Geographic hierarchy — City → Location with coordinate fallback; GeoJSON API for the map |
 | `historical_dates` | EDTF-based uncertain date handling; provides `HistoricalDateField` used in Crime, Event, Witness |
 | `content` | Wagtail CMS — `HomePageContent` snippet, `ProjectPerson` snippet (team/advisory board), `GeneralPage` StreamField pages |
+| `api` | Public read-only DRF API at `/api/v1/` — one `CrimeSerializer` feeds JSON, CSV (`renderers.flatten_crime`) and GeoJSON; aggregates in `aggregates.py`; docs text in `description.md` |
 | `config` | Django settings, root URL conf, allauth adapter (signup disabled; invite-only) |
 | `theme` | Hand-written CSS (`static/css/base.css`, `prose.css`, `pages/*.css`) and app templates |
 
@@ -53,7 +54,7 @@ Crime
   ├── perpetrator   (M2M → Person)
   ├── judge         (FK  → Person)
   ├── location      (FK  → Location → City)
-  ├── weapon        (FK  → Weapon)
+  ├── weapon        (M2M → Weapon)
   ├── connected_event (FK → Event)
   └── historical_date (FK → HistoricalDate)   # uncertain dates via EDTF
 
@@ -71,6 +72,10 @@ Location
 ```
 /                        → home page (HomePageContent + ProjectPerson snippets)
 /map/                    → Leaflet map with floating filter/display panels and clustering
+/api/v1/                 → public DRF API (api app): crimes (?format=json|csv|geojson),
+                           crimes/aggregate/?group_by=…, persons, locations, weapons
+/api/v1/schema/, docs/   → OpenAPI schema (drf-spectacular) and Swagger UI
+/robots.txt, /llms.txt   → crawler rules and LLM-oriented site summary (theme/templates/)
 /api/locations.geojson   → GeoJSON endpoint (filtered by country, city, crime_type, year, weapon_category)
 /data/                   → paginated crime table (CrimeFilter + CrimeTable)
 /data/export.csv         → CSV download of filtered crime data (respects all CrimeFilter params)

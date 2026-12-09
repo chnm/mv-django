@@ -1,0 +1,27 @@
+{% with base=request.scheme|add:"://"|add:request.get_host %}# Mapping Violence
+
+> A research database of interpersonal violence in early modern Italy (c. 1500–1700): criminal cases with their victims, perpetrators, weapons, places and dates, built by the Roy Rosenzweig Center for History and New Media and collaborators. All data is available through a read-only JSON/CSV/GeoJSON API that needs no login.
+
+Every crime record has a `status` (`triage`, `assigned`, `needs_review`, `done`). All statuses are published; add `?status=done` to restrict to reviewed records. Many records are incomplete (blank crime description, no weapon); blanks are `null`, not omitted.
+
+Please prefer paginated JSON or the aggregate endpoint over repeated full downloads: full-dataset requests (`format=csv`, `format=geojson`, `page_size=all`) have a lower rate limit.
+
+## API
+
+- [API documentation]({{ base }}/api/v1/docs/): interactive docs with every endpoint and filter
+- [OpenAPI schema]({{ base }}/api/v1/schema/): machine-readable OpenAPI 3 description (YAML; add `?format=json` for JSON)
+- [Crimes]({{ base }}/api/v1/crimes/): one record per case, filterable; `?format=csv` or `?format=geojson` for the full filtered set
+- [Aggregate counts]({{ base }}/api/v1/crimes/aggregate/?group_by=decade): counts grouped by year, decade, offense category, weapon category, city, gender, status and more
+- [Persons]({{ base }}/api/v1/persons/), [Locations]({{ base }}/api/v1/locations/), [Weapons]({{ base }}/api/v1/weapons/): reference data for the ids in crime records
+
+## About
+
+- [Project home]({{ base }}/): the project, team and advisory board
+- [Citation](https://github.com/chnm/mv-django/blob/main/CITATION.cff): how to cite the project
+- Data license: to be determined before public launch.
+
+## Optional
+
+- [Browse the data]({{ base }}/data/): the human-facing searchable table
+- [Map]({{ base }}/map/): the interactive map of cases
+{% endwith %}

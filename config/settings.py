@@ -80,10 +80,16 @@ INSTALLED_APPS = [
     "locations",
     "historical_dates",
     "content",
+    "rest_framework",
+    "drf_spectacular",
+    "api",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.gzip.GZipMiddleware",
+    # after GZip so it sees the uncompressed body: adds ETags, answers 304s
+    "django.middleware.http.ConditionalGetMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "wagtail.contrib.redirects.middleware.RedirectMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -239,7 +245,40 @@ CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
         "LOCATION": "mapping-violence",
-    }
+    },
+    # API responses can be the whole dataset (page_size=all, csv, geojson):
+    # keep them in their own small cache so they can't crowd out rate-limit counters
+    "api": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "mapping-violence-api",
+        "OPTIONS": {"MAX_ENTRIES": 50},
+    },
+}
+
+# Django REST Framework (public read-only API at /api/v1/)
+REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_FILTER_BACKENDS": [
+        "django_filters.rest_framework.DjangoFilterBackend",
+        "rest_framework.filters.OrderingFilter",
+    ],
+    # public read-only API: no login, so the docs show no "Authorize" button
+    "DEFAULT_AUTHENTICATION_CLASSES": [],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
+    "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.AnonRateThrottle"],
+    # bulk = csv, geojson or page_size=all (see api/throttles.py); the map loads
+    # page_size=all once per page view, so this must stay above human use
+    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "bulk": "60/hour"},
+    # identify clients by REMOTE_ADDR (as django-ratelimit does), not spoofable XFF
+    "NUM_PROXIES": 0,
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Mapping Violence API",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "DESCRIPTION": (BASE_DIR / "api" / "description.md").read_text(),
+    "PREPROCESSING_HOOKS": ["api.schema.only_public_api"],
 }
 
 # django-ratelimit
