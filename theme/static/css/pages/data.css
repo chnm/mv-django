@@ -1,0 +1,138 @@
+/* ==========================================================================
+   Data table page (/data/). Shared pieces live in pages/records.css.
+   ========================================================================== */
+
+/* ── Toolbar ────────────────────────────────────────────────────────────── */
+.records-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.segmented {
+  display: inline-flex; padding: 4px; gap: 2px;
+  border-radius: 10px; background: var(--chip);
+}
+.segmented > * {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 36px; padding: 0 14px; border-radius: 7px;
+  color: var(--muted) !important; text-decoration: none; font-weight: 500;
+}
+.segmented > a:hover { color: var(--ink) !important; }
+.segmented > [aria-current] { background: var(--card); color: var(--ink) !important; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+
+.search { position: relative; flex: 0 1 520px; min-width: 220px; }
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.rec .search input {
+  width: 100%; height: 44px; padding: 0 14px 0 42px;
+  border: 1px solid var(--chip-border); border-radius: 8px; background: var(--card);
+}
+.rec .search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; box-shadow: none; border-color: var(--chip-border); }
+
+.records-summary { color: var(--muted); }
+.records-toolbar__end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-left: auto; }
+.records-count { font-weight: 600; margin-right: 6px; }
+
+/* ── Body: filter rail + table ──────────────────────────────────────────── */
+.records-body { display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: 60vh; }
+.records-rail { border-right: 1px solid var(--rule); padding: 16px 8px; }
+.rail-toggle {
+  position: relative; display: grid; place-items: center;
+  width: 44px; height: 44px; border: 0; border-radius: 8px;
+  background: var(--chip); cursor: pointer;
+}
+.rail-toggle svg { width: 20px; height: 20px; }
+.rail-toggle:hover, .rail-open .rail-toggle { background: var(--chip-border); }
+.rail-badge {
+  position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px;
+  border-radius: 9px; background: var(--accent); color: #fff; font-size: 11px; line-height: 18px;
+}
+.rail-panel { display: none; width: 260px; margin-top: 12px; }
+.rail-open .rail-panel { display: block; }
+
+/* Restack the shared filter bar vertically inside the rail */
+.rail-panel .filter-bar { padding: 0; border: 0; background: none; }
+.rail-panel .filter-bar-row { flex-direction: column; align-items: stretch; gap: 12px; }
+.rail-panel .filter-bar-group, .rail-panel .filter-bar-person { width: 100%; min-width: 0; max-width: none; flex: none; }
+.rail-panel .filter-bar-group select, .rail-panel .filter-bar-group input[type="number"] { width: 100%; }
+.rail-panel .filter-bar-year { width: 100%; }
+.rail-panel .filter-bar-year .filter-bar-group { flex: 1; }
+.rail-panel .filter-bar-actions { margin-left: 0; }
+
+.records-main { min-width: 0; }
+
+/* ── Sort / columns / legend row ────────────────────────────────────────── */
+.records-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+  padding: 12px 24px; border-bottom: 1px solid var(--rule);
+}
+.records-sort { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); }
+.rec .records-sort select {
+  height: 40px; padding: 0 2.25rem 0 12px; color: var(--ink);
+  border: 1px solid var(--chip-border); border-radius: 8px; background-color: var(--card); font-size: 15px;
+}
+.columns-menu { position: relative; }
+.columns-menu summary { list-style: none; }
+.columns-menu summary::-webkit-details-marker { display: none; }
+.columns-menu__panel {
+  position: absolute; z-index: 20; top: calc(100% + 6px); left: 0;
+  display: grid; gap: 8px; min-width: 200px; padding: 12px 14px;
+  border: 1px solid var(--chip-border); border-radius: 8px; background: var(--card);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.1);
+}
+.columns-menu__panel label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.rec .columns-menu__panel input { color: var(--accent); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-left: auto; color: var(--muted); font-size: 14px; }
+.legend li { display: inline-flex; align-items: center; }
+.legend .nr { margin-right: 6px; }
+.legend .unknown { margin-right: 6px; }
+
+/* ── Table ──────────────────────────────────────────────────────────────── */
+.records-scroll { overflow-x: auto; }
+.records-table { width: 100%; border-collapse: collapse; }
+.records-table th {
+  padding: 16px 12px; text-align: left; white-space: nowrap;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  border-bottom: 2px solid var(--ink);
+}
+.records-table th a { color: inherit; text-decoration: none; }
+.records-table th a:hover { color: var(--ink); }
+.records-table th[aria-sort] { color: var(--ink); }
+.records-table th:first-child, .records-table td:first-child { padding-left: 24px; }
+.records-table th:last-child, .records-table td:last-child { padding-right: 24px; }
+.records-table td { padding: 16px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.records-table tbody tr:hover > td { background: var(--paper-2); }
+.records-table .case-link { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.records-table .col-place, .records-table .col-year, .records-table .col-crime { white-space: nowrap; }
+.records-table .more { text-decoration: underline; }
+.records-table .col-source code { white-space: nowrap; }
+.records-empty { padding: 48px 24px; text-align: center; color: var(--muted); }
+
+/* Columns menu */
+.hide-year .col-year, .hide-crime .col-crime, .hide-place .col-place,
+.hide-perpetrators .col-perpetrators, .hide-victims .col-victims,
+.hide-outcome .col-outcome, .hide-source .col-source { display: none; }
+
+/* Undated divider */
+.records-table tr.undated-row > td { padding: 0; background: var(--paper-2); }
+.records-table tr.undated-row:hover > td { background: var(--paper-2); }
+.undated-row--after { background: var(--paper-2); border-bottom: 1px solid var(--rule); }
+.undated-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 14px 24px; color: var(--muted); }
+.undated-bar strong { color: var(--ink); }
+.undated-bar__toggle { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; color: var(--ink); cursor: pointer; }
+.rec .undated-bar__toggle input { color: var(--accent); border-radius: 3px; }
+
+/* Footer */
+.records-footer {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 18px 24px; color: var(--muted);
+}
+.records-footer__pager { display: flex; gap: 10px; }
+
+@media (max-width: 767px) {
+  .records-toolbar, .records-controls { padding-left: 16px; padding-right: 16px; }
+  .records-toolbar__end, .legend { margin-left: 0; }
+  .records-body { grid-template-columns: minmax(0, 1fr); }
+  .records-rail { border-right: 0; border-bottom: 1px solid var(--rule); padding: 12px 16px; }
+  .rail-panel { width: auto; }
+}

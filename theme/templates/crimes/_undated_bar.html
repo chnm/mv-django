@@ -1,0 +1,8 @@
+<div class="undated-bar">
+    <strong>Undated records</strong>
+    <span>{{ undated_count }} record{{ undated_count|pluralize }} {{ undated_count|pluralize:"has,have" }} no year. A year filter on the map or here leaves them out.</span>
+    <label class="undated-bar__toggle">
+        <input type="checkbox" data-undated-toggle {% if not undated_hidden %}checked{% endif %}>
+        Keep undated records in results
+    </label>
+</div>

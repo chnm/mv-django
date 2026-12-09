@@ -1,0 +1,63 @@
+{% load django_tables2 %}
+{% comment %}
+Data-table body for CrimeTable. Expects from the view: show_undated_divider,
+undated_count, undated_hidden.
+{% endcomment %}
+<div class="records-scroll">
+    <table {% render_attrs table.attrs %}>
+        <caption class="sr-only">Documented cases of violence in early modern Italy</caption>
+        <thead>
+            <tr>
+                {% for column in table.columns %}
+                    <th {{ column.attrs.th.as_html }}{% if column.is_ordered %} aria-sort="{% if column.order_by_alias.is_descending %}descending{% else %}ascending{% endif %}"{% endif %}>
+                        {% if column.orderable %}
+                            <a href="{% querystring table.prefixed_order_by_field=column.order_by_alias.next table.prefixed_page_field=1 %}">{{ column.header }}{% if column.is_ordered %} <span aria-hidden="true">{% if column.order_by_alias.is_descending %}↓{% else %}↑{% endif %}</span>{% endif %}</a>
+                        {% else %}
+                            {{ column.header }}
+                        {% endif %}
+                    </th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in table.paginated_rows %}
+                {% if show_undated_divider and not row.record.year %}
+                    {% ifchanged row.record.year %}
+                        <tr class="undated-row">
+                            <td colspan="{{ table.columns|length }}">
+                                {% include "crimes/_undated_bar.html" %}
+                            </td>
+                        </tr>
+                    {% endifchanged %}
+                {% endif %}
+                <tr>
+                    {% for column, cell in row.items %}
+                        <td {{ column.attrs.td.as_html }}>{{ cell }}</td>
+                    {% endfor %}
+                </tr>
+            {% empty %}
+                <tr><td class="records-empty" colspan="{{ table.columns|length }}">No records match these filters.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if undated_hidden and undated_count %}
+    <div class="undated-row undated-row--after">{% include "crimes/_undated_bar.html" %}</div>
+{% endif %}
+{% if table.page %}
+    <div class="records-footer">
+        <span>Showing {{ table.page.start_index }}–{{ table.page.end_index }} of {{ table.paginator.count }}</span>
+        <div class="records-footer__pager">
+            {% if table.page.has_previous %}
+                <a class="btn" href="{% querystring table.prefixed_page_field=table.page.previous_page_number %}">Previous</a>
+            {% else %}
+                <span class="btn is-disabled" aria-disabled="true">Previous</span>
+            {% endif %}
+            {% if table.page.has_next %}
+                <a class="btn" href="{% querystring table.prefixed_page_field=table.page.next_page_number %}">Next {{ table.paginator.per_page }}</a>
+            {% else %}
+                <span class="btn is-disabled" aria-disabled="true">Next {{ table.paginator.per_page }}</span>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}

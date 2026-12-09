@@ -14,6 +14,12 @@ class CrimeFilter(django_filters.FilterSet):
 
     number = django_filters.CharFilter(lookup_expr="icontains", label="Case Number")
 
+    # One record by its database id (the "Download record (CSV)" link on case pages).
+    id = django_filters.NumberFilter(field_name="pk", label="Record ID")
+
+    # undated=false leaves out records with no year.
+    undated = django_filters.BooleanFilter(method="filter_undated", label="Undated")
+
     country = django_filters.CharFilter(
         field_name="address__city__country",
         label="Country",
@@ -128,6 +134,9 @@ class CrimeFilter(django_filters.FilterSet):
             Q(victim__in=matching_people) | Q(perpetrator__in=matching_people)
         ).distinct()
 
+    def filter_undated(self, queryset, name, value):
+        return queryset.exclude(year="") if value is False else queryset
+
     def filter_year_from(self, queryset, name, value):
         if value:
             return queryset.filter(year__gte=str(value))
@@ -143,6 +152,8 @@ class CrimeFilter(django_filters.FilterSet):
         fields = [
             "q",
             "number",
+            "id",
+            "undated",
             "country",
             "city",
             "location",

@@ -1,200 +1,102 @@
 {% extends 'base.html' %}
-{% load static %}
-{% load django_tables2 %}
-{% load render_table from django_tables2 %}
+{% load static humanize %}
 
-{% block title %}Violence Events - Mapping Early Modern Violence{% endblock %}
+{% block title %}Data · Mapping Early Modern Violence{% endblock %}
+{% block nav_classes %}site-nav site-nav--solid{% endblock %}
+{% block nav_style %}{% endblock %}
+{% block nav_overlay %}{% endblock %}
 
 {% block extra_css %}
     <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet">
     {% include "includes/_filter_bar_styles.html" %}
-    <style>
-        /* ── Data table page layout ─────────────────────────────────────── */
-        .data-page {
-            padding: 2rem 1rem;
-            max-width: 1280px;
-            margin: 0 auto;
-        }
-
-        .data-page-header {
-            margin-bottom: 1.5rem;
-        }
-
-        .data-page-header h1 {
-            font-size: 1.75rem;
-            font-weight: 700;
-            color: #111827;
-            margin: 0 0 0.25rem;
-        }
-
-        .data-page-header p {
-            font-size: 1rem;
-            color: #4b5563;
-            margin: 0;
-        }
-
-        /* Filter bar wrapping for table page */
-        .data-filter-wrap {
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            margin-bottom: 1.5rem;
-            overflow: visible;
-        }
-
-        .data-filter-wrap .filter-bar {
-            border-bottom: none;
-            padding: 12px 16px;
-        }
-
-        /* ── Table styles ───────────────────────────────────────────────── */
-        .data-table-wrap {
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            overflow: hidden;
-        }
-
-        .table {
-            width: 100%;
-            margin-bottom: 0;
-        }
-
-        .table thead th {
-            background-color: #1f2937;
-            color: white;
-            padding: 0.75rem 1rem;
-            text-align: left;
-            font-weight: 600;
-            font-size: 0.875rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .table tbody tr {
-            border-bottom: 1px solid #e5e7eb;
-        }
-
-        .table tbody tr:hover {
-            background-color: #f9fafb;
-        }
-
-        .table tbody td {
-            padding: 0.75rem 1rem;
-            font-size: 0.875rem;
-            color: #374151;
-        }
-
-        .table tbody td a {
-            color: #2563eb;
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        .table tbody td a:hover {
-            color: #1e40af;
-            text-decoration: underline;
-        }
-
-        /* ── Pagination ─────────────────────────────────────────────────── */
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 0.2rem;
-            padding: 1rem 1.5rem;
-            margin: 0;
-            list-style: none;
-            border-top: 1px solid #e5e7eb;
-        }
-
-        .pagination .page-item {
-            list-style: none;
-        }
-
-        .pagination .page-item .page-link {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 2rem;
-            padding: 0.375rem 0.625rem;
-            border: none;
-            border-radius: 0.25rem;
-            text-decoration: none;
-            font-size: 0.875rem;
-            color: #374151;
-            background: transparent;
-        }
-
-        .pagination .page-item .page-link:hover {
-            background-color: #f3f4f6;
-            color: #111827;
-        }
-
-        .pagination .page-item.active .page-link {
-            background-color: #8B4513;
-            color: white;
-        }
-
-        .pagination .page-item.disabled .page-link {
-            color: #d1d5db;
-            pointer-events: none;
-        }
-
-        /* ── Export button ────────────────────────────────────────────── */
-        .export-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.375rem;
-            padding: 0.5rem 1rem;
-            font-size: 0.875rem;
-            font-weight: 500;
-            color: #374151;
-            background: white;
-            border: 1px solid #d1d5db;
-            border-radius: 0.375rem;
-            text-decoration: none;
-            white-space: nowrap;
-            cursor: pointer;
-        }
-
-        .export-btn:hover {
-            background: #f9fafb;
-            border-color: #9ca3af;
-            color: #111827;
-        }
-    </style>
+    <link rel="stylesheet" href="{% static 'css/pages/records.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pages/data.css' %}">
 {% endblock %}
 
 {% block content %}
-    <div class="data-page">
-        <!-- Header -->
-        <div class="data-page-header" style="display: flex; align-items: baseline; justify-content: space-between;">
-            <div>
-                <h1>Violence Events</h1>
-                <p>Browse and filter documented cases of violence in early modern Italy</p>
+    <form method="get" id="records-form" class="records rec">
+        {% if undated_hidden %}<input type="hidden" name="undated" value="false">{% endif %}
+
+        <div class="records-toolbar">
+            <div class="segmented" role="group" aria-label="View">
+                <a href="{% url 'map' %}{% if map_qs %}?{{ map_qs }}{% endif %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>Map
+                </a>
+                <span aria-current="page">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Table
+                </span>
             </div>
-            <a id="export-csv-btn"
-               href="{% url 'crime_export_csv' %}"
-               class="export-btn"
-               title="Download filtered data as CSV">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Download CSV
-            </a>
+
+            <label class="search">
+                <span class="sr-only">Search</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="filter-q" name="q" value="{{ q }}" placeholder="Search people, places, crimes, archive refs…">
+            </label>
+
+            <p class="records-summary">
+                {% if active_filters %}
+                    {{ active_filters }} filter{{ active_filters|pluralize }} ·
+                    <a href="{% url 'crime_list' %}{% if q %}?q={{ q|urlencode }}{% endif %}">clear</a>
+                {% else %}
+                    No filters
+                {% endif %}
+            </p>
+
+            <div class="records-toolbar__end">
+                <strong class="records-count">{{ table.paginator.count|intcomma }} record{{ table.paginator.count|pluralize }}</strong>
+                <a class="btn" href="{% url 'crime_export_csv' %}{% if export_qs %}?{{ export_qs }}{% endif %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7l-4-4Z"/><path d="M14 3v4h4"/></svg>
+                    Download these {{ table.paginator.count|intcomma }} (CSV)
+                </a>
+                <button type="button" class="btn" data-share>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+                    <span>Share</span>
+                </button>
+            </div>
         </div>
 
-        <!-- Filter Panel -->
-        <div class="data-filter-wrap">
-            <form method="get">
-                {% include "includes/_filter_bar.html" with filter_mode="table" %}
-            </form>
-        </div>
+        <div class="records-body{% if active_filters %} rail-open{% endif %}" id="records-body">
+            <aside class="records-rail" aria-label="Filters">
+                <button type="button" class="rail-toggle" aria-controls="rail-panel" aria-expanded="{% if active_filters %}true{% else %}false{% endif %}" title="Filters">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4L3 5Z"/></svg>
+                    <span class="sr-only">Filters</span>
+                    {% if active_filters %}<span class="rail-badge">{{ active_filters }}</span>{% endif %}
+                </button>
+                <div class="rail-panel" id="rail-panel">
+                    {% include "includes/_filter_bar.html" with filter_mode="table" %}
+                </div>
+            </aside>
 
-        <!-- Table -->
-        <div class="data-table-wrap">
-            {% render_table table %}
+            <div class="records-main">
+                <div class="records-controls">
+                    <label class="records-sort">
+                        Sort
+                        <select name="sort" data-autosubmit>
+                            {% for value, label in sort_choices %}
+                                <option value="{{ value }}"{% if value == sort %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <details class="columns-menu">
+                        <summary class="btn">Columns <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                        <div class="columns-menu__panel">
+                            {% for key, label in toggleable_columns %}
+                                <label><input type="checkbox" data-col="{{ key }}" checked> {{ label }}</label>
+                            {% endfor %}
+                        </div>
+                    </details>
+                    <ul class="legend" aria-label="Legend">
+                        <li><span class="nr">—</span> not recorded</li>
+                        <li><i class="unknown">Unknown</i> source names no one</li>
+                        <li><span class="place-icon place-icon--exact"></span> exact place</li>
+                        <li><span class="place-icon place-icon--city"></span> city-level</li>
+                    </ul>
+                </div>
+
+                {% include "crimes/_table.html" %}
+            </div>
         </div>
-    </div>
+    </form>
 {% endblock %}
 
 {% block extra_js %}
@@ -205,27 +107,66 @@
     </script>
     {% include "includes/_filter_bar_js.html" %}
     <script>
-        // Keep the CSV export link in sync with current filter params
-        const exportBtn = document.getElementById('export-csv-btn');
-        const baseExportUrl = exportBtn.href;
+        (function () {
+            const form = document.getElementById('records-form');
+            const body = document.getElementById('records-body');
+            const table = document.getElementById('records-table');
 
-        function updateExportUrl() {
-            const params = new URLSearchParams(window.location.search);
-            // Remove pagination params — export all matching rows
-            params.delete('page');
-            params.delete('sort');
-            const qs = params.toString();
-            exportBtn.href = baseExportUrl + (qs ? '?' + qs : '');
-        }
-
-        updateExportUrl();
-        // Update when the filter form is submitted
-        const filterForm = document.querySelector('.data-filter-wrap form');
-        if (filterForm) {
-            filterForm.addEventListener('submit', function() {
-                // Brief delay to let form params update the URL
-                setTimeout(updateExportUrl, 100);
+            // Leave empty fields out of the URL.
+            form.addEventListener('submit', () => {
+                form.querySelectorAll('input, select').forEach((el) => {
+                    if (el.name && !el.value) el.disabled = true;
+                });
             });
-        }
+            form.querySelectorAll('[data-autosubmit]').forEach((el) => {
+                el.addEventListener('change', () => form.requestSubmit());
+            });
+
+            // Filter rail
+            const railToggle = form.querySelector('.rail-toggle');
+            railToggle.addEventListener('click', () => {
+                const open = body.classList.toggle('rail-open');
+                railToggle.setAttribute('aria-expanded', open);
+            });
+
+            // Undated records toggle
+            document.querySelectorAll('[data-undated-toggle]').forEach((box) => {
+                box.addEventListener('change', () => {
+                    const p = new URLSearchParams(location.search);
+                    p.delete('page');
+                    if (box.checked) p.delete('undated'); else p.set('undated', 'false');
+                    location.search = p.toString();
+                });
+            });
+
+            // Share: copy this URL
+            const share = form.querySelector('[data-share]');
+            share.addEventListener('click', async () => {
+                const label = share.querySelector('span');
+                try {
+                    await navigator.clipboard.writeText(location.href);
+                    label.textContent = 'Link copied';
+                } catch (e) {
+                    label.textContent = 'Copy failed';
+                }
+                setTimeout(() => { label.textContent = 'Share'; }, 2000);
+            });
+
+            // Columns menu, remembered across visits
+            const KEY = 'mv-hidden-columns';
+            let hidden = [];
+            try { hidden = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+            form.querySelectorAll('[data-col]').forEach((box) => {
+                const col = box.dataset.col;
+                const apply = () => table && table.classList.toggle('hide-' + col, !box.checked);
+                box.checked = !hidden.includes(col);
+                apply();
+                box.addEventListener('change', () => {
+                    apply();
+                    hidden = [...form.querySelectorAll('[data-col]')].filter((b) => !b.checked).map((b) => b.dataset.col);
+                    localStorage.setItem(KEY, JSON.stringify(hidden));
+                });
+            });
+        })();
     </script>
 {% endblock %}

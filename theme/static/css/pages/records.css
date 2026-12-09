@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Shared by the data table (/data/) and case pages (/crime/<id>/):
+   palette, buttons, crime-type dots, place icons, pills.
+   Palette and category colours match the map page (pages/map.css, js/map.js).
+   ========================================================================== */
+
+.rec {
+  --paper: #fbf8f1;
+  --paper-2: #f6f1e6;
+  --card: #fff;
+  --chip: #efe6d2;
+  --chip-border: #ddcfae;
+  --ink: #1d1a16;
+  --muted: #6f675c;
+  --rule: #e6ddca;
+  --accent: #9a5b13;
+  --fatal: #7b1e1e;
+  --fatal-bg: #f9ecea;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.rec button, .rec input, .rec select { font: inherit; color: inherit; }
+.rec svg { display: inline-block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+.rec a { color: var(--accent); }
+.rec code { font-family: var(--font-mono); font-size: 0.9em; }
+
+/* Solid nav (same as the map page) */
+.site-nav--solid { background: #1d1a16; }
+
+/* Buttons */
+.rec .btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 40px; padding: 0 16px;
+  border: 1px solid var(--chip-border); border-radius: 8px;
+  background: var(--card); color: var(--ink);
+  font-weight: 500; white-space: nowrap; cursor: pointer; text-decoration: none;
+}
+.rec .btn:hover { border-color: var(--muted); }
+.rec .btn.is-disabled { color: var(--muted); opacity: 0.6; cursor: default; }
+.rec .btn--dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+.rec .btn--dark:hover { background: #000; }
+.rec .btn:focus-visible, .rec a:focus-visible, .rec summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Not recorded / unknown */
+.rec .nr { color: var(--muted); }
+.rec .unknown { color: var(--muted); }
+.rec .muted { color: var(--muted); }
+
+/* Crime-type dots, keyed by offense_category */
+.cat-dot {
+  display: inline-block; width: 10px; height: 10px; margin-right: 8px;
+  border-radius: 50%; background: #cfc6b6; vertical-align: 0;
+}
+.cat-dot--homicide { background: #7b1e1e; }
+.cat-dot--premeditated_homicide { background: #c8612f; }
+.cat-dot--assault { background: #d9a441; }
+.cat-dot--insult { background: #5664b0; }
+.cat-dot--sexual_offenses { background: #3e7d7a; }
+.cat-dot--abduction { background: #8a5a9e; }
+.cat-dot--other { background: #9c958a; }
+
+/* Place precision: filled dot = exact place, dashed ring = city only */
+.place-icon {
+  display: inline-block; width: 10px; height: 10px; margin-right: 8px;
+  border-radius: 50%; vertical-align: 0;
+}
+.place-icon--exact { background: var(--ink); }
+.place-icon--city { border: 1.5px dashed var(--muted); width: 12px; height: 12px; vertical-align: -1px; }
+
+/* Fatal pill */
+.pill-fatal {
+  display: inline-block; padding: 1px 8px;
+  border: 1px solid #d9a7a1; border-radius: 4px;
+  background: var(--fatal-bg); color: var(--fatal);
+  font-size: 13px; font-weight: 600;
+}

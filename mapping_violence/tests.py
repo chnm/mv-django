@@ -909,8 +909,8 @@ class CrimeFilterSearchTestCase(TestCase):
     def test_data_table_filters_by_q(self):
         response = self.client.get(reverse("crime_list"), {"q": "modena stabbed"})
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "S-001")
-        self.assertNotContains(response, "S-002")
+        rows = [r.record for r in response.context["table"].rows]
+        self.assertEqual(rows, [self.match])
 
     def test_export_filters_by_q(self):
         response = self.client.get(reverse("crime_export_csv"), {"q": "fish MARKET"})
@@ -945,4 +945,99 @@ class PersonRelationTypeNaturalKeyTestCase(TestCase):
 
         self.assertEqual(
             PersonRelationType.objects.get_by_natural_key("Sibling").category, "I"
+        )
+
+
+def csv_rows(response):
+    content = "".join(
+        chunk.decode() if isinstance(chunk, bytes) else chunk
+        for chunk in response.streaming_content
+    )
+    return list(csv.DictReader(StringIO(content)))
+
+
+class DataTableTestCase(TestCase):
+    """/data/ ordering, the undated divider and the undated toggle."""
+
+    def setUp(self):
+        self.late = Crime.objects.create(crime="homicide", year="1600")
+        self.undated = Crime.objects.create(crime="assault", year="")
+        self.early = Crime.objects.create(crime="assault", year="1550")
+
+    def records(self, **params):
+        response = self.client.get(reverse("crime_list"), params)
+        self.assertEqual(response.status_code, 200)
+        return response, [r.record for r in response.context["table"].rows]
+
+    def test_year_sort_keeps_undated_last_either_way(self):
+        response, rows = self.records()
+        self.assertEqual(rows, [self.early, self.late, self.undated])
+        self.assertContains(response, "Undated records")
+        self.assertContains(response, "1 record has no year")
+        _, rows = self.records(sort="-year")
+        self.assertEqual(rows, [self.late, self.early, self.undated])
+
+    def test_undated_false_hides_undated_but_still_counts_them(self):
+        response, rows = self.records(undated="false")
+        self.assertEqual(rows, [self.early, self.late])
+        self.assertEqual(response.context["undated_count"], 1)
+        export = self.client.get(reverse("crime_export_csv"), {"undated": "false"})
+        self.assertEqual(len(csv_rows(export)), 2)
+
+    def test_case_links_carry_results_context(self):
+        response, _ = self.records(q="assault")
+        url = reverse("crime_detail", args=[self.early.pk])
+        self.assertContains(response, f'href="{url}?q=assault&amp;sort=year"')
+
+    def test_export_single_record_by_id(self):
+        response = self.client.get(reverse("crime_export_csv"), {"id": self.late.pk})
+        self.assertEqual(
+            [r["Database ID"] for r in csv_rows(response)], [str(self.late.pk)]
+        )
+
+
+class CrimeDetailTestCase(TestCase):
+    def setUp(self):
+        self.a = Crime.objects.create(crime="homicide", year="1550")
+        self.b = Crime.objects.create(crime="homicide", year="1560")
+        self.c = Crime.objects.create(crime="homicide", year="1570")
+
+    def test_pager_only_with_results_context(self):
+        url = reverse("crime_detail", args=[self.b.pk])
+        response = self.client.get(url, {"sort": "year"})
+        self.assertContains(response, "Case 2 of 3 in your results")
+        self.assertContains(
+            response, reverse("crime_detail", args=[self.a.pk]) + "?sort=year"
+        )
+        self.assertContains(
+            response, reverse("crime_detail", args=[self.c.pk]) + "?sort=year"
+        )
+
+        response = self.client.get(url)
+        self.assertNotContains(response, "in your results")
+        self.assertContains(response, "Back to the data table")
+
+    def test_headline(self):
+        from mapping_violence.views import crime_headline
+
+        venice = City.objects.create(name="Venice")
+        crime = Crime(
+            crime="homicide",
+            offense_category="homicide",
+            year="1560",
+            address=Location(name="Venice", city=venice),
+        )
+        lodovico = Person(first_name="Lodovico", last_name="dall'Arma")
+        maffio = Person(first_name="Maffio", last_name="Bonardo")
+        other = Person(first_name="Zuane", last_name="Bon")
+        self.assertEqual(
+            crime_headline(crime, [lodovico], [maffio]),
+            "Lodovico dall'Arma kills Maffio Bonardo",
+        )
+        self.assertEqual(
+            crime_headline(crime, [lodovico, other], [maffio]),
+            "Lodovico dall'Arma and Zuane Bon kill Maffio Bonardo",
+        )
+        self.assertEqual(
+            crime_headline(crime, [], [maffio]), "Homicide in Venice, 1560"
         )
