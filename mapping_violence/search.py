@@ -22,6 +22,8 @@ CRIME_SEARCH_FIELDS = (
     "perpetrator__given_name",
     "address__name",
     "address__city__name",
+    "reference",
+    "archival_location",
 )
 
 

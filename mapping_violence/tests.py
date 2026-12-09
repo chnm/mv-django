@@ -912,6 +912,14 @@ class CrimeFilterSearchTestCase(TestCase):
         rows = [r.record for r in response.context["table"].rows]
         self.assertEqual(rows, [self.match])
 
+    def test_data_table_searches_archive_refs(self):
+        self.match.reference = "Registri 21"
+        self.match.save()
+        for q in ("registri", "21"):
+            response = self.client.get(reverse("crime_list"), {"q": q})
+            rows = [r.record for r in response.context["table"].rows]
+            self.assertEqual(rows, [self.match])
+
     def test_export_filters_by_q(self):
         response = self.client.get(reverse("crime_export_csv"), {"q": "fish MARKET"})
         content = "".join(
