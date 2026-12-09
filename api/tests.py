@@ -267,3 +267,76 @@ class CrimeGeoJSONTestCase(TestCase):
         self.assertEqual(feature["geometry"]["coordinates"], [11.343, 44.4938])
         self.assertNotIn("latitude", feature["properties"]["location"])
         self.assertEqual(feature["properties"]["number"], "B-1")
+
+
+class AggregateTestCase(TestCase):
+    url = "/api/v1/crimes/aggregate/"
+
+    def _get(self, params):
+        response = self.client.get(self.url, params)
+        self.assertEqual(response.status_code, 200, response.content)
+        return response.json()
+
+    def test_group_by_year(self):
+        Crime.objects.create(year="1580")
+        Crime.objects.create(year="1580")
+        Crime.objects.create(year="1590")
+        self.assertEqual(
+            self._get({"group_by": "year"}),
+            [{"year": "1580", "count": 2}, {"year": "1590", "count": 1}],
+        )
+
+    def test_group_by_disallowed(self):
+        self.assertEqual(
+            self.client.get(self.url, {"group_by": "notes"}).status_code, 400
+        )
+        self.assertEqual(self.client.get(self.url).status_code, 400)
+
+    def test_decade_messy_years(self):
+        for year in ("1583", "158?", ""):
+            Crime.objects.create(year=year)
+        self.assertEqual(
+            self._get({"group_by": "decade"}),
+            [{"decade": "1580", "count": 1}, {"decade": None, "count": 2}],
+        )
+
+    def test_m2m_counts_once_per_value(self):
+        sword = Weapon.objects.create(name="Sword", weapon_category="blade")
+        dagger = Weapon.objects.create(name="Dagger", weapon_category="blade")
+        gun = Weapon.objects.create(name="Gun", weapon_category="firearm")
+        Crime.objects.create().weapon.add(sword, dagger)
+        Crime.objects.create().weapon.add(sword, gun)
+        self.assertEqual(
+            self._get({"group_by": "weapon_category"}),
+            [
+                {"weapon_category": "blade", "count": 2},
+                {"weapon_category": "firearm", "count": 1},
+            ],
+        )
+
+    def test_gender_null_group(self):
+        Crime.objects.create().victim.add(Person.objects.create(last_name="X"))
+        self.assertEqual(
+            self._get({"group_by": "victim_gender"}),
+            [{"victim_gender": None, "count": 1}],
+        )
+
+    def test_filters_apply(self):
+        Crime.objects.create(status="done")
+        Crime.objects.create(status="triage")
+        self.assertEqual(
+            self._get({"group_by": "status", "status": "done"}),
+            [{"status": "done", "count": 1}],
+        )
+
+    def test_two_dimensions(self):
+        Crime.objects.create(year="1580", fatality=True)
+        Crime.objects.create(year="1580", fatality=False)
+        self.assertEqual(len(self._get({"group_by": "year, fatality"})), 2)
+
+    def test_aggregate_csv(self):
+        Crime.objects.create(year="1580")
+        response = self.client.get(self.url, {"group_by": "year", "format": "csv"})
+        self.assertEqual(
+            response.content.decode().splitlines(), ["year,count", "1580,1"]
+        )

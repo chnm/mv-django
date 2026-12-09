@@ -181,3 +181,15 @@ class CrimeGeoJSONRenderer(BaseRenderer):
             "features": features,
         }
         return json.dumps(collection, cls=DjangoJSONEncoder).encode()
+
+
+class AggregateCSVRenderer(BaseRenderer):
+    media_type = "text/csv"
+    format = "csv"
+    charset = "utf-8"
+
+    def render(self, data, accepted_media_type=None, renderer_context=None):
+        if not isinstance(data, list):
+            return write_csv([data], list(data)) if isinstance(data, dict) else b""
+        columns = list(data[0]) if data else ["count"]
+        return write_csv(data, columns)
