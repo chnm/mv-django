@@ -1,9 +1,11 @@
+from rest_framework.renderers import BrowsableAPIRenderer, JSONRenderer
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from mapping_violence.filters import CrimeFilter
 from mapping_violence.models import Crime
 
 from .pagination import CrimePagination
+from .renderers import CrimeCSVRenderer
 from .serializers import CrimeSerializer
 
 
@@ -25,6 +27,14 @@ class CrimeViewSet(ReadOnlyModelViewSet):
     filterset_class = CrimeFilter
     ordering_fields = ["date", "year", "number", "id"]
     pagination_class = CrimePagination
+    renderer_classes = [JSONRenderer, BrowsableAPIRenderer, CrimeCSVRenderer]
+    unpaginated_formats = {"csv"}
+
+    def paginate_queryset(self, queryset):
+        # file formats always return the full filtered set
+        if self.request.accepted_renderer.format in self.unpaginated_formats:
+            return None
+        return super().paginate_queryset(queryset)
 
     def get_queryset(self):
         return crime_queryset()

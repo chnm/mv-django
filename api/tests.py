@@ -183,3 +183,51 @@ class CrimeEndpointTestCase(TestCase):
                 CrimeFilter(params, Crime.objects.all()).qs.values_list("id", flat=True)
             )
             self.assertEqual(api_ids, expected)
+
+
+class CrimeCSVTestCase(TestCase):
+    url = "/api/v1/crimes/"
+
+    def _rows(self, params):
+        import csv
+        import io
+
+        response = self.client.get(self.url, {"format": "csv", **params})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("mapping-violence-crimes.csv", response["Content-Disposition"])
+        return list(csv.reader(io.StringIO(response.content.decode())))
+
+    def test_csv_header_order(self):
+        from api.renderers import CRIME_CSV_COLUMNS
+
+        make_crime()
+        self.assertEqual(self._rows({})[0], CRIME_CSV_COLUMNS)
+
+    def test_csv_joins(self):
+        make_crime(offense_category="homicide")
+        header, row = self._rows({})
+        rec = dict(zip(header, row, strict=True))
+        self.assertEqual(rec["victim_names"], "Marco Bon; Anna Falier")
+        self.assertEqual(rec["weapon_categories"], "firearm; blade")
+        self.assertEqual(rec["offense_category"], "homicide")
+        self.assertEqual(rec["witness_names"], "Anna Falier")
+        self.assertNotIn("claims", header)
+
+    def test_csv_unpaginated(self):
+        for i in range(3):
+            Crime.objects.create(number=str(i))
+        self.assertEqual(len(self._rows({"page_size": "1"})) - 1, 3)
+
+    def test_csv_respects_filters(self):
+        make_crime(status="done")
+        make_crime(status="triage", number="B-2")
+        header, *rows = self._rows({"status": "done"})
+        status_col = header.index("status")
+        self.assertEqual([r[status_col] for r in rows], ["done"])
+
+    def test_csv_null_location(self):
+        Crime.objects.create()
+        header, row = self._rows({})
+        rec = dict(zip(header, row, strict=True))
+        self.assertEqual(rec["location_id"], "")
+        self.assertEqual(rec["latitude"], "")
