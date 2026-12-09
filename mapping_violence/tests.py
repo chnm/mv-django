@@ -1041,3 +1041,22 @@ class CrimeDetailTestCase(TestCase):
         self.assertEqual(
             crime_headline(crime, [], [maffio]), "Homicide in Venice, 1560"
         )
+
+    def test_facts_link_to_filtered_table(self):
+        venice = City.objects.create(name="Venice")
+        rialto = Location.objects.create(name="Rialto", city=venice, urban_rural="urban")
+        weapon = Weapon.objects.create(name="stiletto", weapon_category="blade")
+        self.b.address = rialto
+        self.b.save()
+        self.b.weapon.add(weapon)
+        response = self.client.get(reverse("crime_detail", args=[self.b.pk]))
+        data = reverse("crime_list")
+        for qs in (
+            "year_from=1560&amp;year_to=1560",
+            f"city={venice.pk}&amp;location={rialto.pk}",
+            f"city={venice.pk}",
+            "crime_type=homicide",
+            "weapon_category=blade",
+            "urban_rural=urban",
+        ):
+            self.assertContains(response, f'href="{data}?{qs}"')

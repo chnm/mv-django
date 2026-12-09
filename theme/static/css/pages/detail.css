@@ -113,6 +113,9 @@
 .facts > div { display: grid; grid-template-columns: 9rem 1fr; gap: 12px; padding: 14px 0; }
 .facts > div + div { border-top: 1px solid var(--rule); }
 .facts dt { color: var(--muted); }
+.facts dd a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--chip-border); text-underline-offset: 3px; }
+.facts dd a:hover { text-decoration-color: currentColor; }
+.facts small a { color: var(--accent); }
 .facts small { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 
 .map-card { overflow: hidden; }

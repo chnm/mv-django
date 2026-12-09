@@ -211,7 +211,7 @@
 
                 <aside class="case-aside">
                     <dl class="card facts">
-                        <div><dt>{% if crime.date %}Date{% else %}Year{% endif %}</dt><dd>{% if crime.date %}{{ crime.date|date:"j F Y" }}{% else %}{{ crime.year|default:"—" }}{% endif %}</dd></div>
+                        <div><dt>{% if crime.date %}Date{% else %}Year{% endif %}</dt><dd>{% if crime.year.isdigit %}<a href="{% url 'crime_list' %}?year_from={{ crime.year }}&amp;year_to={{ crime.year }}" title="All cases from {{ crime.year }}">{% endif %}{% if crime.date %}{{ crime.date|date:"j F Y" }}{% else %}{{ crime.year|default:"—" }}{% endif %}{% if crime.year.isdigit %}</a>{% endif %}</dd></div>
                         {% if crime.day_of_week %}<div><dt>Day</dt><dd>{{ crime.day_of_week }}</dd></div>{% endif %}
                         {% if crime.time or crime.time_of_day %}<div><dt>Time</dt><dd>{{ crime.time|default:crime.time_of_day }}</dd></div>{% endif %}
                         {% if crime.liturgical_occasion %}<div><dt>Occasion</dt><dd>{{ crime.liturgical_occasion }}</dd></div>{% endif %}
@@ -219,17 +219,17 @@
                             <dt>Place</dt>
                             <dd>
                                 {% if crime.address %}
-                                    {% if city and crime.address.name|lower != city.name|lower %}{{ crime.address.name }}, {{ city.name }}{% else %}{{ city.name|default:crime.address.name }}{% endif %}
+                                    {% if city and crime.address.name|lower != city.name|lower %}<a href="{% url 'crime_list' %}?city={{ city.pk }}&amp;location={{ crime.address.pk }}" title="All cases at {{ crime.address.name }}">{{ crime.address.name }}</a>, <a href="{% url 'crime_list' %}?city={{ city.pk }}" title="All cases in {{ city.name }}">{{ city.name }}</a>{% elif city %}<a href="{% url 'crime_list' %}?city={{ city.pk }}" title="All cases in {{ city.name }}">{{ city.name }}</a>{% else %}{{ crime.address.name }}{% endif %}
                                     {% if crime.sestiere %}<small>Sestiere {{ crime.sestiere }}</small>{% endif %}
                                     {% if crime.description_of_location %}<small>{{ crime.description_of_location }}</small>{% endif %}
                                     {% if not exact_place %}<small>City-level only: no street or parish recorded</small>{% endif %}
                                 {% else %}—{% endif %}
                             </dd>
                         </div>
-                        <div><dt>Crime type</dt><dd>{{ crime.crime|capfirst|default:"—" }}</dd></div>
+                        <div><dt>Crime type</dt><dd>{% if crime.crime %}<a href="{% url 'crime_list' %}?crime_type={{ crime.crime|urlencode }}" title="All {{ crime.crime }} cases">{{ crime.crime|capfirst }}</a>{% else %}—{% endif %}</dd></div>
                         {% if crime.court_classification %}<div><dt>Court's term</dt><dd>{{ crime.court_classification }}</dd></div>{% endif %}
-                        <div><dt>Weapon</dt><dd>{{ weapons|join:", "|default:"—" }}</dd></div>
-                        <div><dt>Setting</dt><dd>{% if crime.address.urban_rural and crime.address.urban_rural != "unknown" %}{{ crime.address.get_urban_rural_display }}{% else %}—{% endif %}</dd></div>
+                        <div><dt>Weapon</dt><dd>{{ weapons|join:", "|default:"—" }}{% for w in weapons %}{% if w.weapon_category %}<small><a href="{% url 'crime_list' %}?weapon_category={{ w.weapon_category }}">All {{ w.get_weapon_category_display|lower }} cases</a></small>{% endif %}{% endfor %}</dd></div>
+                        <div><dt>Setting</dt><dd>{% if crime.address.urban_rural and crime.address.urban_rural != "unknown" %}<a href="{% url 'crime_list' %}?urban_rural={{ crime.address.urban_rural }}" title="All {{ crime.address.get_urban_rural_display|lower }} cases">{{ crime.address.get_urban_rural_display }}</a>{% else %}—{% endif %}</dd></div>
                         {% if crime.court %}<div><dt>Court</dt><dd>{{ crime.court }}</dd></div>{% endif %}
                         {% if crime.trial_phase %}<div><dt>Trial phase</dt><dd>{{ crime.trial_phase }}</dd></div>{% endif %}
                         {% if crime.connected_event %}<div><dt>Event</dt><dd>{{ crime.connected_event.name }}{% if crime.connected_event.event_type %}<small>{{ crime.connected_event.event_type }}</small>{% endif %}</dd></div>{% endif %}
