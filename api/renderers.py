@@ -1,6 +1,8 @@
 import csv
 import io
+import json
 
+from django.core.serializers.json import DjangoJSONEncoder
 from rest_framework.renderers import BaseRenderer
 
 SEP = "; "
@@ -149,3 +151,33 @@ class CrimeCSVRenderer(BaseRenderer):
                 'attachment; filename="mapping-violence-crimes.csv"'
             )
         return write_csv((flatten_crime(r) for r in data), CRIME_CSV_COLUMNS)
+
+
+class CrimeGeoJSONRenderer(BaseRenderer):
+    media_type = "application/geo+json"
+    format = "geojson"
+    charset = None  # JSON is UTF-8 by definition; keeps Content-Type exact
+
+    def render(self, data, accepted_media_type=None, renderer_context=None):
+        if not isinstance(data, list):  # errors (404, throttled, bad params)
+            return json.dumps(data).encode()
+        features, skipped = [], 0
+        for record in data:
+            loc = dict(record["location"] or {})
+            lat, lng = loc.pop("latitude", None), loc.pop("longitude", None)
+            if lat is None or lng is None:
+                skipped += 1
+                continue
+            features.append(
+                {
+                    "type": "Feature",
+                    "geometry": {"type": "Point", "coordinates": [lng, lat]},
+                    "properties": {**record, "location": loc},
+                }
+            )
+        collection = {
+            "type": "FeatureCollection",
+            "skipped_no_coordinates": skipped,
+            "features": features,
+        }
+        return json.dumps(collection, cls=DjangoJSONEncoder).encode()

@@ -231,3 +231,39 @@ class CrimeCSVTestCase(TestCase):
         rec = dict(zip(header, row, strict=True))
         self.assertEqual(rec["location_id"], "")
         self.assertEqual(rec["latitude"], "")
+
+
+class CrimeGeoJSONTestCase(TestCase):
+    url = "/api/v1/crimes/"
+
+    def _get(self, params=None):
+        response = self.client.get(self.url, {"format": "geojson", **(params or {})})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/geo+json")
+        import json
+
+        return json.loads(response.content)
+
+    def test_geojson_feature_per_crime(self):
+        make_crime()
+        make_crime(number="B-2")
+        data = self._get({"page_size": "1"})
+        self.assertEqual(data["type"], "FeatureCollection")
+        self.assertEqual(len(data["features"]), 2)
+        coords = {tuple(f["geometry"]["coordinates"]) for f in data["features"]}
+        self.assertEqual(len(coords), 1)
+
+    def test_geojson_skips_no_coords(self):
+        Crime.objects.create()
+        city = City.objects.create(name="Nowhere")
+        Crime.objects.create(address=Location.objects.create(name="X", city=city))
+        data = self._get()
+        self.assertEqual(data["skipped_no_coordinates"], 2)
+        self.assertEqual(data["features"], [])
+
+    def test_geojson_coordinate_order(self):
+        make_crime()
+        feature = self._get()["features"][0]
+        self.assertEqual(feature["geometry"]["coordinates"], [11.343, 44.4938])
+        self.assertNotIn("latitude", feature["properties"]["location"])
+        self.assertEqual(feature["properties"]["number"], "B-1")
