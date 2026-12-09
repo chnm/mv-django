@@ -1,4 +1,4 @@
-from django.core.cache import cache
+from django.core.cache import caches
 from django.test import TestCase
 from django.urls import reverse
 
@@ -170,7 +170,7 @@ class CrimeEndpointTestCase(TestCase):
             self.client.get(self.url)
         for i in range(4):
             make_crime(number=f"N{i}")
-        cache.clear()  # the list is cached for 5 minutes
+        caches["api"].clear()  # the list is cached for 5 minutes
         with self.assertNumQueries(8):
             self.client.get(self.url)
 
@@ -404,3 +404,39 @@ class SchemaQualityTestCase(TestCase):
     def test_description_has_license_placeholder(self):
         content = self.client.get(reverse("api-schema")).content
         self.assertIn(b"Data license: to be determined", content)
+
+
+class ReviewFixesTestCase(TestCase):
+    def test_api_cache_is_separate_and_bounded(self):
+        from django.conf import settings
+
+        api_cache = settings.CACHES["api"]
+        self.assertLessEqual(api_cache["OPTIONS"]["MAX_ENTRIES"], 50)
+        self.assertNotIn("MAX_ENTRIES", settings.CACHES["default"].get("OPTIONS", {}))
+
+    def test_throttle_ignores_spoofed_forwarded_for(self):
+        statuses = [
+            self.client.get(
+                "/api/v1/weapons/", HTTP_X_FORWARDED_FOR=f"10.0.0.{i}"
+            ).status_code
+            for i in range(61)
+        ]
+        self.assertEqual(statuses[-1], 429)
+
+    def test_detail_csv_is_one_row(self):
+        crime = make_crime()
+        response = self.client.get(f"/api/v1/crimes/{crime.id}/", {"format": "csv"})
+        lines = response.content.decode().splitlines()
+        from api.renderers import CRIME_CSV_COLUMNS
+
+        self.assertEqual(lines[0].split(","), CRIME_CSV_COLUMNS)
+        self.assertEqual(len(lines), 2)
+
+    def test_detail_geojson_is_feature_collection(self):
+        import json
+
+        crime = make_crime()
+        response = self.client.get(f"/api/v1/crimes/{crime.id}/", {"format": "geojson"})
+        data = json.loads(response.content)
+        self.assertEqual(data["type"], "FeatureCollection")
+        self.assertEqual(data["features"][0]["properties"]["id"], crime.id)

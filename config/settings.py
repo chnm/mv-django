@@ -243,7 +243,14 @@ CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
         "LOCATION": "mapping-violence",
-    }
+    },
+    # API responses can be the whole dataset (page_size=all, csv, geojson):
+    # keep them in their own small cache so they can't crowd out rate-limit counters
+    "api": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "mapping-violence-api",
+        "OPTIONS": {"MAX_ENTRIES": 50},
+    },
 }
 
 # Django REST Framework (public read-only API at /api/v1/)
@@ -256,6 +263,8 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.AnonRateThrottle"],
     "DEFAULT_THROTTLE_RATES": {"anon": "60/min"},
+    # identify clients by REMOTE_ADDR (as django-ratelimit does), not spoofable XFF
+    "NUM_PROXIES": 0,
 }
 
 SPECTACULAR_SETTINGS = {

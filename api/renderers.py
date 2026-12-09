@@ -144,6 +144,8 @@ class CrimeCSVRenderer(BaseRenderer):
 
     def render(self, data, accepted_media_type=None, renderer_context=None):
         response = (renderer_context or {}).get("response")
+        if isinstance(data, dict) and "id" in data:  # detail endpoint: one row
+            data = [data]
         if not isinstance(data, list):  # errors (404, throttled, bad params)
             return write_csv([data], list(data)) if isinstance(data, dict) else b""
         if response is not None:
@@ -159,6 +161,8 @@ class CrimeGeoJSONRenderer(BaseRenderer):
     charset = None  # JSON is UTF-8 by definition; keeps Content-Type exact
 
     def render(self, data, accepted_media_type=None, renderer_context=None):
+        if isinstance(data, dict) and "id" in data:  # detail endpoint
+            data = [data]
         if not isinstance(data, list):  # errors (404, throttled, bad params)
             return json.dumps(data).encode()
         features, skipped = [], 0

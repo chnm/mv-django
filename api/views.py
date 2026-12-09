@@ -41,7 +41,7 @@ def crime_queryset():
 CACHE_SECONDS = 60 * 5
 
 
-@method_decorator(cache_page(CACHE_SECONDS), name="list")
+@method_decorator(cache_page(CACHE_SECONDS, cache="api"), name="list")
 class CrimeViewSet(ReadOnlyModelViewSet):
     serializer_class = CrimeSerializer
     filterset_class = CrimeFilter
@@ -65,7 +65,7 @@ class CrimeViewSet(ReadOnlyModelViewSet):
         return crime_queryset()
 
 
-@method_decorator(cache_page(CACHE_SECONDS), name="get")
+@method_decorator(cache_page(CACHE_SECONDS, cache="api"), name="get")
 class CrimeAggregateView(GenericAPIView):
     """Counts of crimes grouped by one or more dimensions, with crime filters."""
 

@@ -1,8 +1,9 @@
 import pytest
-from django.core.cache import cache
+from django.core.cache import caches
 
 
 @pytest.fixture(autouse=True)
 def _clear_cache():
     # list/aggregate responses and throttle counters live in the cache
-    cache.clear()
+    for cache in caches.all():
+        cache.clear()
