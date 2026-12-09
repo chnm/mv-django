@@ -156,4 +156,4 @@ class CrimeTable(tables.Table):
 
     def render_source(self, record):
         ref = record.reference or record.archival_location
-        return format_html("<code>{}</code>", ref) if ref else EMPTY
+        return format_html('<code title="{}">{}</code>', ref, ref) if ref else EMPTY

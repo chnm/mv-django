@@ -112,7 +112,8 @@
 .records-table .case-link { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .records-table .col-place, .records-table .col-year, .records-table .col-crime { white-space: nowrap; }
 .records-table .more { text-decoration: underline; }
-.records-table .col-source code { white-space: nowrap; }
+/* Long archive refs: one line, cut with an ellipsis; full ref on hover and on the case page */
+.records-table .col-source code { display: block; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .records-empty { padding: 48px 24px; text-align: center; color: var(--muted); }
 
 /* Columns menu */
