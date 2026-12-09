@@ -145,7 +145,7 @@
                         {% endif %}
                         <div class="cite">
                             <p class="eyebrow">Cite this case</p>
-                            <p class="cite__text" id="citation">“Case {{ crime.pk }}{% if city or crime.year %} ({% if city %}{{ city.name }}{% endif %}{% if city and crime.year %}, {% endif %}{{ crime.year }}){% endif %}.” Mapping Early Modern Violence.{% if crime.reference or crime.archival_location %} Archival reference {{ crime.reference|default:crime.archival_location }}.{% endif %} {{ permalink }}, accessed {% now "j F Y" %}.</p>
+                            <p class="cite__text" id="citation">“{{ headline }}.” Case {{ crime.pk }}{% if city %}, {{ city.name }}{% endif %}{% if crime.year %}, {{ crime.year }}{% endif %}. Mapping Early Modern Violence.{% if crime.reference or crime.archival_location %} Archival reference {{ crime.reference|default:crime.archival_location }}.{% endif %} {{ permalink }}, accessed {% now "j F Y" %}.</p>
                             <div class="cite__actions">
                                 <button type="button" class="btn" data-copy-from="citation">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>

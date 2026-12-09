@@ -1022,6 +1022,10 @@ class CrimeDetailTestCase(TestCase):
         )
 
         response = self.client.get(url)
+        self.assertContains(
+            response,
+            f"“Homicide, 1560.” Case {self.b.pk}, 1560. Mapping Early Modern Violence.",
+        )
         self.assertNotContains(response, "in your results")
         self.assertContains(response, "Back to the data table")
 
@@ -1052,7 +1056,9 @@ class CrimeDetailTestCase(TestCase):
 
     def test_facts_link_to_filtered_table(self):
         venice = City.objects.create(name="Venice")
-        rialto = Location.objects.create(name="Rialto", city=venice, urban_rural="urban")
+        rialto = Location.objects.create(
+            name="Rialto", city=venice, urban_rural="urban"
+        )
         weapon = Weapon.objects.create(name="stiletto", weapon_category="blade")
         self.b.address = rialto
         self.b.save()
