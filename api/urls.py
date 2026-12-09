@@ -2,10 +2,19 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.routers import DefaultRouter
 
-from .views import CrimeAggregateView, CrimeViewSet
+from .views import (
+    CrimeAggregateView,
+    CrimeViewSet,
+    LocationViewSet,
+    PersonViewSet,
+    WeaponViewSet,
+)
 
 router = DefaultRouter()
 router.register("crimes", CrimeViewSet, basename="crime")
+router.register("persons", PersonViewSet, basename="person")
+router.register("locations", LocationViewSet, basename="location")
+router.register("weapons", WeaponViewSet, basename="weapon")
 
 urlpatterns = [
     path("schema/", SpectacularAPIView.as_view(), name="api-schema"),

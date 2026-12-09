@@ -186,3 +186,45 @@ class CrimeSerializer(serializers.ModelSerializer):
         return _absolute(
             self.context.get("request"), reverse("crime_detail", args=[obj.id])
         )
+
+
+class PersonSerializer(serializers.ModelSerializer):
+    name = serializers.SerializerMethodField()
+    crime_count_as_victim = serializers.IntegerField(read_only=True)
+    crime_count_as_perpetrator = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = Person
+        # never notes or external identifiers
+        fields = [
+            "id",
+            "name",
+            "first_name",
+            "last_name",
+            "given_name",
+            "honorific",
+            "gender",
+            "occupation",
+            "description",
+            "identifying_information",
+            "citizenship",
+            "nationality_ethnicity",
+            "repeat_offender",
+            "crime_count_as_victim",
+            "crime_count_as_perpetrator",
+        ]
+
+    def get_name(self, obj) -> str:
+        return str(obj)
+
+
+class LocationSerializer(LocationInlineSerializer):
+    crime_count = serializers.IntegerField(read_only=True)
+
+    class Meta(LocationInlineSerializer.Meta):
+        fields = LocationInlineSerializer.Meta.fields + ["crime_count"]
+
+
+class WeaponSerializer(WeaponStubSerializer):
+    class Meta(WeaponStubSerializer.Meta):
+        fields = ["id", "name", "definition", "category", "subcategory"]

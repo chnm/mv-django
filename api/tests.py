@@ -340,3 +340,40 @@ class AggregateTestCase(TestCase):
         self.assertEqual(
             response.content.decode().splitlines(), ["year,count", "1580,1"]
         )
+
+
+class ReferenceEndpointTestCase(TestCase):
+    def test_persons_list_and_counts(self):
+        anna = Person.objects.create(first_name="Anna", last_name="Falier")
+        for _ in range(2):
+            Crime.objects.create().victim.add(anna)
+        rec = self.client.get("/api/v1/persons/").json()["results"][0]
+        self.assertEqual(rec["crime_count_as_victim"], 2)
+        self.assertEqual(rec["crime_count_as_perpetrator"], 0)
+        self.assertEqual(rec["name"], "Anna Falier")
+
+    def test_persons_no_notes(self):
+        Person.objects.create(last_name="X", notes="private")
+        rec = self.client.get("/api/v1/persons/").json()["results"][0]
+        self.assertFalse(FORBIDDEN_KEYS & set(rec))
+
+    def test_persons_q(self):
+        Person.objects.create(last_name="Falier")
+        Person.objects.create(last_name="Bon")
+        results = self.client.get("/api/v1/persons/", {"q": "fal"}).json()["results"]
+        self.assertEqual([r["last_name"] for r in results], ["Falier"])
+
+    def test_locations_crime_count_and_precision(self):
+        make_crime()
+        make_crime(number="B-2")
+        rec = self.client.get("/api/v1/locations/").json()["results"][0]
+        self.assertEqual(rec["crime_count"], 2)
+        self.assertEqual(rec["precision"], "precise")
+        self.assertNotIn("notes", rec)
+
+    def test_weapons_shape(self):
+        Weapon.objects.create(name="Sword", weapon_category="blade", definition="d")
+        rec = self.client.get("/api/v1/weapons/").json()["results"][0]
+        self.assertEqual(
+            set(rec), {"id", "name", "definition", "category", "subcategory"}
+        )
