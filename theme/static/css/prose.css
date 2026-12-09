@@ -1,7 +1,8 @@
 /* ==========================================================================
    Prose (long-form CMS content) — ported 1:1 from @tailwindcss/typography
    as compiled for this project (.prose, .prose-lg, .prose-xl, .prose-gray;
-   project override: paragraphs at 1.3rem). Load after base.css.
+   project overrides: paragraphs at 1.3rem, colours from the base.css palette).
+   Load after base.css.
    ========================================================================== */
 .prose {
   color:var(--prose-body);
@@ -25,6 +26,7 @@
 .prose :where(a) {
   color:var(--prose-links);
   text-decoration:underline;
+  text-underline-offset:3px;
   font-weight:500;
 }
 
@@ -364,24 +366,24 @@ td) {
 }
 
 .prose {
-  --prose-body:#374151;
-  --prose-headings:#111827;
-  --prose-lead:#4b5563;
-  --prose-links:#111827;
-  --prose-bold:#111827;
-  --prose-counters:#6b7280;
-  --prose-bullets:#d1d5db;
-  --prose-hr:#e5e7eb;
-  --prose-quotes:#111827;
-  --prose-quote-borders:#e5e7eb;
-  --prose-captions:#6b7280;
-  --prose-kbd:#111827;
-  --prose-kbd-shadows:17 24 39;
-  --prose-code:#111827;
-  --prose-pre-code:#e5e7eb;
-  --prose-pre-bg:#1f2937;
-  --prose-th-borders:#d1d5db;
-  --prose-td-borders:#e5e7eb;
+  --prose-body:var(--ink);
+  --prose-headings:var(--ink);
+  --prose-lead:var(--ink-2);
+  --prose-links:var(--accent);
+  --prose-bold:var(--ink);
+  --prose-counters:var(--muted);
+  --prose-bullets:var(--chip-border);
+  --prose-hr:var(--rule);
+  --prose-quotes:var(--ink-2);
+  --prose-quote-borders:var(--chip-border);
+  --prose-captions:var(--muted);
+  --prose-kbd:var(--ink);
+  --prose-kbd-shadows:29 26 22;
+  --prose-code:var(--ink);
+  --prose-pre-code:var(--paper-2);
+  --prose-pre-bg:var(--ink);
+  --prose-th-borders:var(--chip-border);
+  --prose-td-borders:var(--rule);
   --prose-invert-body:#d1d5db;
   --prose-invert-headings:#fff;
   --prose-invert-lead:#9ca3af;
@@ -1023,24 +1025,24 @@ tfoot td:last-child) {
 }
 
 .prose-gray {
-  --prose-body:#374151;
-  --prose-headings:#111827;
-  --prose-lead:#4b5563;
-  --prose-links:#111827;
-  --prose-bold:#111827;
-  --prose-counters:#6b7280;
-  --prose-bullets:#d1d5db;
-  --prose-hr:#e5e7eb;
-  --prose-quotes:#111827;
-  --prose-quote-borders:#e5e7eb;
-  --prose-captions:#6b7280;
-  --prose-kbd:#111827;
-  --prose-kbd-shadows:17 24 39;
-  --prose-code:#111827;
-  --prose-pre-code:#e5e7eb;
-  --prose-pre-bg:#1f2937;
-  --prose-th-borders:#d1d5db;
-  --prose-td-borders:#e5e7eb;
+  --prose-body:var(--ink);
+  --prose-headings:var(--ink);
+  --prose-lead:var(--ink-2);
+  --prose-links:var(--accent);
+  --prose-bold:var(--ink);
+  --prose-counters:var(--muted);
+  --prose-bullets:var(--chip-border);
+  --prose-hr:var(--rule);
+  --prose-quotes:var(--ink-2);
+  --prose-quote-borders:var(--chip-border);
+  --prose-captions:var(--muted);
+  --prose-kbd:var(--ink);
+  --prose-kbd-shadows:29 26 22;
+  --prose-code:var(--ink);
+  --prose-pre-code:var(--paper-2);
+  --prose-pre-bg:var(--ink);
+  --prose-th-borders:var(--chip-border);
+  --prose-td-borders:var(--rule);
   --prose-invert-body:#d1d5db;
   --prose-invert-headings:#fff;
   --prose-invert-lead:#9ca3af;

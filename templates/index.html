@@ -15,11 +15,11 @@
         <div class="wrap home-hero__inner">
             <div>
                 {% if home_content %}
-                    <div style="color: white;" class="home-hero__lede">
+                    <div class="home-hero__lede">
                         {{ home_content.lede|safe }}
                     </div>
                 {% else %}
-                    <p style="color: white;" class="home-hero__lede">
+                    <p class="home-hero__lede">
                         Explore patterns of violence and conflict across Italy through interactive maps and scholarly research.
                     </p>
                 {% endif %}
@@ -60,7 +60,7 @@
             {# Contributors column #}
                     <div class="home-about__people">
                         {% if project_team %}
-                            <h2 class="home-people__heading">Project Team</h2>
+                            <h2 class="section-head home-people__heading">Project Team</h2>
                             <div class="home-people home-people--team">
                                 {% for person in project_team %}
                                     <div class="home-person">
@@ -86,7 +86,7 @@
                         {% endif %}
 
                         {% if advisory_board %}
-                            <h2 class="home-people__heading">Advisory Board</h2>
+                            <h2 class="section-head home-people__heading">Advisory Board</h2>
                             <div class="home-people">
                                 {% for person in advisory_board %}
                                     <div class="home-person">
@@ -112,7 +112,7 @@
                         {% endif %}
 
                         {% if not project_team and not advisory_board %}
-                            <h2 class="home-people__heading">Contributors</h2>
+                            <h2 class="section-head home-people__heading">Contributors</h2>
                             <div class="home-people">
                                 <div class="home-person">
                                     <div class="home-person__avatar">
