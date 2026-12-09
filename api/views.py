@@ -8,6 +8,7 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.generics import GenericAPIView
 from rest_framework.renderers import BrowsableAPIRenderer, JSONRenderer
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from locations.models import Location
@@ -23,6 +24,7 @@ from .serializers import (
     PersonSerializer,
     WeaponSerializer,
 )
+from .throttles import BulkRateThrottle
 
 
 def crime_queryset():
@@ -54,6 +56,7 @@ class CrimeViewSet(ReadOnlyModelViewSet):
         CrimeGeoJSONRenderer,
     ]
     unpaginated_formats = {"csv", "geojson"}
+    throttle_classes = [AnonRateThrottle, BulkRateThrottle]
 
     def paginate_queryset(self, queryset):
         # file formats always return the full filtered set

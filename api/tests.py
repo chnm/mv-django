@@ -449,3 +449,51 @@ class NoAuthTestCase(TestCase):
         # [{}] is OpenAPI for "no authentication required"
         security = schema["paths"]["/api/v1/crimes/"]["get"].get("security", [{}])
         self.assertEqual(security, [{}])
+
+
+class BulkThrottleTestCase(TestCase):
+    def test_bulk_requests_have_their_own_lower_limit(self):
+        from unittest import mock
+
+        from api.throttles import BulkRateThrottle
+
+        with mock.patch.object(BulkRateThrottle, "rate", "2/hour", create=True):
+            url = "/api/v1/crimes/"
+            self.assertEqual(self.client.get(url, {"format": "csv"}).status_code, 200)
+            self.assertEqual(
+                self.client.get(url, {"page_size": "all"}).status_code, 200
+            )
+            self.assertEqual(
+                self.client.get(url, {"format": "geojson"}).status_code, 429
+            )
+            # ordinary paginated JSON is not counted against the bulk limit
+            self.assertEqual(self.client.get(url).status_code, 200)
+
+
+class AgentFilesTestCase(TestCase):
+    def test_robots_txt(self):
+        response = self.client.get("/robots.txt")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response["Content-Type"].startswith("text/plain"))
+        body = response.content.decode()
+        for line in ("Disallow: /data/?", "Disallow: /map/?", "Disallow: /admin/"):
+            self.assertIn(line, body)
+        self.assertIn("Allow: /api/v1/docs/", body)
+
+    def test_llms_txt(self):
+        response = self.client.get("/llms.txt")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response["Content-Type"].startswith("text/markdown"))
+        body = response.content.decode()
+        self.assertTrue(body.startswith("# Mapping Violence"))
+        self.assertIn("http://testserver/api/v1/docs/", body)
+        self.assertIn("http://testserver/api/v1/schema/", body)
+
+
+class ConditionalGetTestCase(TestCase):
+    def test_repeat_request_gets_304(self):
+        Weapon.objects.create(name="Sword")
+        first = self.client.get("/api/v1/weapons/")
+        self.assertIn("ETag", first)
+        again = self.client.get("/api/v1/weapons/", HTTP_IF_NONE_MATCH=first["ETag"])
+        self.assertEqual(again.status_code, 304)

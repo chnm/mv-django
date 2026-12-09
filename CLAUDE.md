@@ -75,6 +75,7 @@ Location
 /api/v1/                 → public DRF API (api app): crimes (?format=json|csv|geojson),
                            crimes/aggregate/?group_by=…, persons, locations, weapons
 /api/v1/schema/, docs/   → OpenAPI schema (drf-spectacular) and Swagger UI
+/robots.txt, /llms.txt   → crawler rules and LLM-oriented site summary (theme/templates/)
 /api/locations.geojson   → GeoJSON endpoint (filtered by country, city, crime_type, year, weapon_category)
 /data/                   → paginated crime table (CrimeFilter + CrimeTable)
 /data/export.csv         → CSV download of filtered crime data (respects all CrimeFilter params)

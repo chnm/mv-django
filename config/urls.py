@@ -29,6 +29,16 @@ urlpatterns = [
         TemplateView.as_view(template_name="api_docs.html"),
         name="api_docs",
     ),
+    path(
+        "robots.txt",
+        TemplateView.as_view(template_name="robots.txt", content_type="text/plain"),
+    ),
+    path(
+        "llms.txt",
+        TemplateView.as_view(
+            template_name="llms.txt", content_type="text/markdown; charset=utf-8"
+        ),
+    ),
     path("api/v1/", include("api.urls")),
     path("api/locations.geojson", locations_geojson, name="locations_geojson"),
     path("api/persons/search/", person_search, name="person_search"),

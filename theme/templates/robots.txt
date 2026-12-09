@@ -1,0 +1,21 @@
+# Mapping Violence — https://earlymodernviolence.org
+# Researchers and agents: the data API is documented at /api/v1/docs/
+# and summarised for language models at /llms.txt.
+
+User-agent: *
+Crawl-delay: 10
+Allow: /
+Allow: /api/v1/docs/
+Allow: /api/v1/schema/
+Allow: /llms.txt
+# Filtered table and map views are endless query-string combinations
+Disallow: /data/?
+Disallow: /data/export.csv
+Disallow: /map/?
+Disallow: /api/locations.geojson
+Disallow: /api/persons/search/
+Disallow: /admin/
+Disallow: /cms/
+Disallow: /accounts/
+Disallow: /schema-viewer/
+Disallow: /__debug__/

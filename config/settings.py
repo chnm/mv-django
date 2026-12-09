@@ -88,6 +88,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.middleware.gzip.GZipMiddleware",
+    # after GZip so it sees the uncompressed body: adds ETags, answers 304s
+    "django.middleware.http.ConditionalGetMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "wagtail.contrib.redirects.middleware.RedirectMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -264,7 +266,9 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.AnonRateThrottle"],
-    "DEFAULT_THROTTLE_RATES": {"anon": "60/min"},
+    # bulk = csv, geojson or page_size=all (see api/throttles.py); the map loads
+    # page_size=all once per page view, so this must stay above human use
+    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "bulk": "60/hour"},
     # identify clients by REMOTE_ADDR (as django-ratelimit does), not spoofable XFF
     "NUM_PROXIES": 0,
 }
