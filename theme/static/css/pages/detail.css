@@ -119,8 +119,3 @@
 .map-card__map { height: 320px; background: #dfe6e8; }
 .map-card__body { display: flex; flex-direction: column; gap: 16px; padding: 20px 22px 22px; }
 .map-card .btn--dark { justify-content: flex-start; height: 52px; }
-.city-label.leaflet-tooltip {
-  padding: 0; border: 0; background: none; box-shadow: none;
-  font: 600 13px/1 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink);
-}
-.city-label.leaflet-tooltip::before { display: none; }

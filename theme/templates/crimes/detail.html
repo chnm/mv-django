@@ -241,7 +241,7 @@
                         <div class="card map-card">
                             <div id="case-map" class="map-card__map"></div>
                             <div class="map-card__body">
-                                {% if not exact_place %}<p class="muted">The dashed area is the whole city: this case cannot be placed more precisely.</p>{% endif %}
+                                {% if not exact_place %}<p class="muted">The dotted circle is the whole city: this case cannot be placed more precisely.</p>{% endif %}
                                 <a class="btn btn--dark" href="{% url 'map' %}{% if city %}?city={{ city.pk }}&case={{ crime.pk }}{% endif %}">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
                                     Open in map explorer
@@ -304,8 +304,7 @@
                 {% else %}
                     // City-level record: outline the whole city rather than a misleading point.
                     map.fitBounds(L.latLng(at).toBounds(5000), { padding: [20, 20] });
-                    L.circle(at, { radius: 2500, color: '#1d1a16', weight: 2, dashArray: '6 6', fill: false }).addTo(map)
-                        .bindTooltip('{{ city.name|default:crime.address.name|escapejs }}', { permanent: true, direction: 'center', className: 'city-label' });
+                    L.circle(at, { radius: 2500, color: '#1d1a16', weight: 2.5, dashArray: '1 7', lineCap: 'round', fill: false }).addTo(map);
                 {% endif %}
             })();
         </script>

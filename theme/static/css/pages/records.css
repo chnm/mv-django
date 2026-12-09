@@ -24,7 +24,7 @@
   line-height: 1.45;
 }
 .rec button, .rec input, .rec select { font: inherit; color: inherit; }
-.rec svg { display: inline-block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+.rec svg[aria-hidden] { display: inline-block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
 .rec a { color: var(--accent); }
 .rec code { font-family: var(--font-mono); font-size: 0.9em; }
 
