@@ -1,150 +1,128 @@
 /* ==========================================================================
    Account pages (login, password reset/change), profile, error pages and the
-   flash-message partial. Loaded after base.css.
-   Note: the old Tailwind build had no `white` colour, so `bg-white` and
-   `text-white` were no-ops. The card and button/heading text colours below
-   reproduce that (transparent card, inherited text colour).
+   flash-message partial. Loaded after base.css; uses its palette.
    ========================================================================== */
 
 /* --- Page shell ---------------------------------------------------------- */
-.account-page { min-height: 100vh; background-color: var(--gray-50); padding: 3rem 1rem; }
-@media (min-width: 640px) { .account-page { padding-left: 1.5rem; padding-right: 1.5rem; } }
-@media (min-width: 1024px) { .account-page { padding-left: 2rem; padding-right: 2rem; } }
+.account-page { min-height: 70vh; padding: 3.5rem 1rem 4rem; font-family: var(--font-sans); font-size: 15px; line-height: 1.45; color: var(--ink); }
 .account-container { max-width: 28rem; margin-left: auto; margin-right: auto; }
 .account-container--wide { max-width: 56rem; }
 
-.account-brand { text-align: center; margin-bottom: 2rem; }
-.account-brand__title { font-size: 1.5rem; line-height: 2rem; font-weight: 700; color: var(--gray-900); margin-bottom: 0.5rem; }
-.account-brand__title a { color: var(--blue-600); }
-.account-brand__title a:hover { color: var(--blue-800); }
+.account-brand { text-align: center; margin-bottom: 1.5rem; }
+.account-brand__title { font-family: var(--font-serif); font-size: 1.6rem; line-height: 1.2; font-weight: 700; }
+.account-brand__title a { color: var(--ink); }
+.account-brand__title a:hover { color: var(--accent); }
 
-.account-card { padding: 2rem 1rem; box-shadow: var(--shadow-lg); border-radius: 0.5rem; }
-@media (min-width: 640px) { .account-card { padding-left: 2.5rem; padding-right: 2.5rem; } }
+.account-card { padding: 2rem 1.5rem; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); }
+@media (min-width: 640px) { .account-card { padding: 2.5rem; } }
 
 /* --- Headings and text --------------------------------------------------- */
-.account-heading { text-align: center; margin-bottom: 1.5rem; }
-.account-title { font-size: 1.5rem; line-height: 2rem; font-weight: 700; color: var(--gray-900); }
-.account-heading__hint { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--gray-600); }
+.account-heading { text-align: center; margin-bottom: 1.75rem; }
+.account-title { font-family: var(--font-serif); font-size: 2rem; line-height: 1.15; font-weight: 700; color: var(--ink); }
+.account-heading__hint { margin-top: 0.5rem; color: var(--muted); }
 
 /* Centered status panels (logged out, password changed, errors ...) */
 .account-status { text-align: center; }
-.account-status__icon { display: flex; align-items: center; justify-content: center; width: 4rem; height: 4rem; margin: 0 auto 1.5rem; border-radius: 9999px; }
-.account-status__icon--success { background-color: var(--green-100); color: var(--green-600); }
-.account-status__icon--danger { background-color: var(--red-100); color: var(--red-600); }
-.account-status__glyph { width: 2rem; height: 2rem; }
-.account-status .account-title { margin-bottom: 1rem; }
-.account-status__text { color: var(--gray-600); margin-bottom: 2rem; }
+.account-status__icon { display: flex; align-items: center; justify-content: center; width: 3.5rem; height: 3.5rem; margin: 0 auto 1.25rem; border-radius: 9999px; background: var(--chip); color: var(--ink); }
+.account-status__icon--danger { background: var(--fatal-bg); color: var(--fatal); }
+.account-status__glyph { width: 1.75rem; height: 1.75rem; }
+.account-status .account-title { margin-bottom: 0.75rem; }
+.account-status__text { color: var(--ink-2); margin-bottom: 1.75rem; }
 .account-status__text--last { margin-bottom: 0; }
 
-/* --- Links and buttons --------------------------------------------------- */
-.account-link { color: var(--blue-600); text-decoration-line: underline; }
-.account-link:hover { color: var(--blue-800); }
+/* --- Links and buttons (match .btn--dark in base.css) -------------------- */
+.account-link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.account-link:hover { text-decoration-thickness: 2px; }
 
 .account-btn {
-  padding: 0.5rem 1rem;
-  border: 1px solid transparent;
-  border-radius: 0.375rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  height: 44px; padding: 0 18px;
+  border: 1px solid var(--ink); border-radius: 8px;
+  background: var(--ink); color: #fff;
   font-weight: 500;
-  background-color: var(--blue-600);
 }
-.account-btn:hover { background-color: var(--blue-700); }
-.account-btn:focus { outline: 2px solid transparent; outline-offset: 2px; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue-500); }
+.account-btn:hover { background: #000; }
+.account-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .account-btn--inline { display: inline-flex; align-items: center; }
-.account-btn--submit { display: flex; justify-content: center; width: 100%; box-shadow: var(--shadow-sm); }
-.account-btn--submit:focus { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue-500), var(--shadow-sm); }
+.account-btn--submit { display: flex; align-items: center; justify-content: center; width: 100%; }
 
 /* --- Forms --------------------------------------------------------------- */
-.account-form > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
-.account-label { display: block; margin-bottom: 0.5rem; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--gray-700); }
+.account-form > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
+.account-label { display: block; margin-bottom: 0.4rem; font-weight: 600; color: var(--ink-2); }
 .account-input {
   width: 100%;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--gray-300);
-  border-radius: 0.375rem;
-  box-shadow: var(--shadow-sm);
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--chip-border);
+  border-radius: 8px;
+  background: var(--card);
 }
-.account-input::placeholder { color: var(--gray-400); }
-.account-input:focus {
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-  border-color: var(--blue-500);
-  box-shadow: 0 0 0 0 #fff, 0 0 0 1px var(--blue-500), var(--shadow-sm);
-}
-.account-field-error { margin-top: 0.25rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--red-600); }
-.account-help { margin-top: 0.25rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--gray-500); }
-.account-alert { margin-bottom: 1rem; padding: 1rem; border-radius: 0.5rem; border-left: 4px solid var(--red-500); background-color: var(--red-50); color: var(--red-700); }
-.account-alert__text { font-size: 0.875rem; line-height: 1.25rem; }
+.account-input::placeholder { color: var(--muted); }
+.account-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--chip-border); box-shadow: none; }
+.account-field-error { margin-top: 0.3rem; font-size: 14px; color: var(--fatal); }
+.account-help { margin-top: 0.3rem; font-size: 14px; color: var(--muted); }
+.account-alert { margin-bottom: 1rem; padding: 0.9rem 1rem; border: 1px solid #ecd2cd; border-radius: 8px; background: var(--fatal-bg); color: var(--fatal); }
+.account-alert__text { font-size: 14px; }
 
 .account-footer { margin-top: 1.5rem; text-align: center; }
 .account-footer > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
-.account-footer__text { font-size: 0.875rem; line-height: 1.25rem; color: var(--gray-600); }
-.account-footer__text--muted { color: var(--gray-500); }
+.account-footer__text { font-size: 14px; color: var(--ink-2); }
+.account-footer__text--muted { color: var(--muted); }
 
 /* --- Profile ------------------------------------------------------------- */
-.profile-card { overflow: hidden; border-radius: 0.5rem; box-shadow: var(--shadow-lg); }
-.profile-header { padding: 2rem 1.5rem; background-image: linear-gradient(to right, var(--blue-600), var(--blue-800)); }
-.profile-header__inner { display: flex; align-items: center; }
-.profile-header__inner > :not([hidden]) ~ :not([hidden]) { margin-left: 1rem; }
+.profile-card { overflow: hidden; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); }
+.profile-header { padding: 2rem 1.75rem; background: var(--ink); color: #fff; }
+.profile-header__inner { display: flex; align-items: center; gap: 1rem; }
 .profile-avatar-wrap { flex-shrink: 0; }
-.profile-avatar { display: flex; align-items: center; justify-content: center; width: 4rem; height: 4rem; border-radius: 9999px; }
-.profile-avatar__icon { width: 2rem; height: 2rem; }
-.profile-header__title { font-size: 1.5rem; line-height: 2rem; font-weight: 700; }
-.profile-header__subtitle { color: var(--blue-100); }
-.profile-body { padding: 2rem 1.5rem; }
+.profile-avatar { display: flex; align-items: center; justify-content: center; width: 3.5rem; height: 3.5rem; border-radius: 9999px; background: rgb(255 255 255 / 0.12); color: var(--gold); }
+.profile-avatar__icon { width: 1.75rem; height: 1.75rem; }
+.profile-header__title { font-family: var(--font-serif); font-size: 2rem; line-height: 1.15; font-weight: 700; }
+.profile-header__subtitle { color: var(--chip-border); }
+.profile-body { padding: 2rem 1.75rem; }
 .profile-grid { display: grid; gap: 2rem; }
 @media (min-width: 768px) { .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.profile-heading { margin-bottom: 1rem; font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; color: var(--gray-900); }
-.profile-list > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
-.profile-item { padding: 1rem; border-radius: 0.5rem; background-color: var(--gray-50); }
-.profile-item__label { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: var(--gray-600); }
-.profile-item__value { margin-top: 0.25rem; font-size: 0.875rem; line-height: 1.25rem; color: var(--gray-900); }
+/* Small-caps section heading, as .section-head in base.css */
+.profile-heading {
+  margin-bottom: 1rem; padding-bottom: 10px; border-bottom: 1px solid var(--rule);
+  font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2);
+}
+.profile-list > :not([hidden]) ~ :not([hidden]) { border-top: 1px solid var(--rule); }
+.profile-item { display: grid; grid-template-columns: 8rem 1fr; gap: 12px; padding: 10px 0; }
+.profile-item__label { color: var(--muted); }
+.profile-item__value { color: var(--ink); overflow-wrap: anywhere; }
 .profile-actions > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
 .profile-action {
-  display: block;
-  width: 100%;
-  padding: 0.5rem 1rem;
-  border-radius: 0.375rem;
-  background-color: var(--blue-600);
-  text-align: center;
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
-  transition-timing-function: var(--ease);
-  transition-duration: 0.2s;
+  display: flex; align-items: center; justify-content: center;
+  height: 44px; padding: 0 16px;
+  border: 1px solid var(--ink); border-radius: 8px;
+  background: var(--ink); color: #fff; font-weight: 500;
 }
-.profile-action:hover { background-color: var(--blue-700); }
-.profile-action--danger { background-color: var(--red-600); }
-.profile-action--danger:hover { background-color: var(--red-700); }
-.profile-status { margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--gray-200); }
+.profile-action:hover { background: #000; }
+.profile-action--danger { background: var(--card); border-color: var(--chip-border); color: var(--fatal); }
+.profile-action--danger:hover { background: var(--fatal-bg); border-color: #d9a7a1; }
+.profile-status { margin-top: 2rem; }
 .profile-status__grid { display: grid; gap: 1rem; }
 @media (min-width: 640px) { .profile-status__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.profile-stat { padding: 1rem; border-radius: 0.5rem; text-align: center; }
-.profile-stat--blue { background-color: var(--blue-50); }
-.profile-stat--purple { background-color: var(--purple-50); }
-.profile-stat--green { background-color: var(--green-50); }
-.profile-stat__value { font-size: 1.5rem; line-height: 2rem; font-weight: 700; }
-.profile-stat--blue .profile-stat__value { color: var(--blue-600); }
-.profile-stat--purple .profile-stat__value { color: var(--purple-600); }
-.profile-stat--green .profile-stat__value { color: var(--green-600); }
-.profile-stat__label { font-size: 0.875rem; line-height: 1.25rem; color: var(--gray-600); }
+.profile-stat { padding: 1rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper-2); text-align: center; }
+.profile-stat__value { font-family: var(--font-serif); font-size: 1.5rem; line-height: 2rem; font-weight: 700; color: var(--ink); }
+.profile-stat__label { font-size: 14px; color: var(--muted); }
 
 /* --- Error pages (403, 404, CSRF) ---------------------------------------- */
-.error-page { max-width: 600px; margin: 4rem auto; padding: 2rem 1rem; text-align: center; }
-.error-page__title { font-size: 2rem; font-weight: 700; color: var(--gray-900); margin-bottom: 0.5rem; }
-.error-page__text { font-size: 1rem; color: var(--gray-600); margin-bottom: 1.5rem; }
-.error-page__link { color: var(--blue-600); text-decoration: underline; font-weight: 500; }
+.error-page { max-width: 40rem; margin: 0 auto; padding: 5rem 1rem 6rem; text-align: center; }
+.error-page__title { margin-bottom: 0.75rem; font-family: var(--font-serif); font-size: clamp(2.25rem, 5vw, 3.2rem); line-height: 1.12; font-weight: 700; color: var(--ink); }
+.error-page__text { margin-bottom: 1.75rem; font-size: 1.25rem; line-height: 1.5; color: var(--ink-2); }
+.error-page__link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-family: var(--font-sans); font-size: 15px; font-weight: 600; }
 
 /* --- Flash messages (includes/messages.html) ----------------------------- */
-.messages { margin-bottom: 1.5rem; }
-.messages__item { margin-bottom: 1rem; padding: 1rem; border-radius: 0.5rem; border-left: 4px solid var(--blue-500); background-color: var(--blue-50); color: var(--blue-700); }
-.messages__item--error { border-color: var(--red-500); background-color: var(--red-50); color: var(--red-700); }
-.messages__item--warning { border-color: var(--yellow-500); background-color: var(--yellow-50); color: var(--yellow-700); }
-.messages__item--success { border-color: var(--green-500); background-color: var(--green-50); color: var(--green-700); }
+.messages { margin-bottom: 1.25rem; }
+.messages__item { margin-bottom: 0.75rem; padding: 0.9rem 1rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--card); color: var(--ink); }
+.messages__item--error { border-color: #ecd2cd; background: var(--fatal-bg); color: var(--fatal); }
+.messages__item--warning { border-color: var(--chip-border); background: var(--chip); }
+.messages__item--success { border-color: var(--chip-border); background: var(--paper-2); }
 .messages__body { display: flex; }
 .messages__icon-wrap { flex-shrink: 0; }
-.messages__icon { width: 1.25rem; height: 1.25rem; color: var(--blue-500); }
-.messages__icon--error { color: var(--red-500); }
-.messages__icon--warning { color: var(--yellow-500); }
-.messages__icon--success { color: var(--green-500); }
+.messages__icon { width: 1.25rem; height: 1.25rem; color: var(--muted); }
+.messages__icon--error { color: var(--fatal); }
+.messages__icon--warning { color: var(--accent); }
+.messages__icon--success { color: var(--ink); }
 .messages__text { margin-left: 0.75rem; }
-.messages__message { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+.messages__message { font-size: 14px; font-weight: 500; }

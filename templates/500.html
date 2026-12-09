@@ -5,37 +5,43 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <style>
+            /* Self-contained on purpose: no static files or template context on a 500. Colours match base.css. */
             body {
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-                background: #f9fafb;
-                color: #374151;
+                font-family: "Crimson Text", "Libre Baskerville", Georgia, serif;
+                background: #fbf8f1;
+                color: #1d1a16;
                 margin: 0;
                 padding: 0;
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 min-height: 100vh;
+                border-top: 5rem solid #1d1a16;
+                box-sizing: border-box;
             }
             .container {
                 text-align: center;
-                max-width: 500px;
-                padding: 2rem;
+                max-width: 40rem;
+                padding: 2rem 1rem;
             }
             h1 {
-                font-size: 2rem;
+                font-size: 3rem;
+                line-height: 1.12;
                 font-weight: 700;
-                color: #111827;
-                margin-bottom: 0.5rem;
+                margin: 0 0 0.75rem;
             }
             p {
-                font-size: 1rem;
-                color: #4b5563;
-                margin-bottom: 1.5rem;
+                font-size: 1.25rem;
+                color: #4a443b;
+                margin: 0 0 1.75rem;
             }
             a {
-                color: #2563eb;
+                color: #9a5b13;
                 text-decoration: underline;
-                font-weight: 500;
+                text-underline-offset: 3px;
+                font-family: system-ui, sans-serif;
+                font-size: 15px;
+                font-weight: 600;
             }
         </style>
     </head>
