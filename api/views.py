@@ -1,8 +1,13 @@
 import django_filters
 from django.db.models import Count, Q
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_page
+from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework.generics import GenericAPIView
 from rest_framework.renderers import BrowsableAPIRenderer, JSONRenderer
 from rest_framework.response import Response
-from rest_framework.views import APIView
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from locations.models import Location
@@ -33,6 +38,10 @@ def crime_queryset():
     )
 
 
+CACHE_SECONDS = 60 * 5
+
+
+@method_decorator(cache_page(CACHE_SECONDS), name="list")
 class CrimeViewSet(ReadOnlyModelViewSet):
     serializer_class = CrimeSerializer
     filterset_class = CrimeFilter
@@ -56,11 +65,28 @@ class CrimeViewSet(ReadOnlyModelViewSet):
         return crime_queryset()
 
 
-class CrimeAggregateView(APIView):
+@method_decorator(cache_page(CACHE_SECONDS), name="get")
+class CrimeAggregateView(GenericAPIView):
     """Counts of crimes grouped by one or more dimensions, with crime filters."""
 
+    queryset = Crime.objects.all()
+    filterset_class = CrimeFilter
+    filter_backends = [DjangoFilterBackend]
+    pagination_class = None
     renderer_classes = [JSONRenderer, BrowsableAPIRenderer, AggregateCSVRenderer]
 
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(
+                "group_by",
+                OpenApiTypes.STR,
+                required=True,
+                description="Comma-separated dimensions, any of: "
+                + ", ".join(GROUP_BY_FIELDS),
+            ),
+        ],
+        responses={200: OpenApiTypes.OBJECT},
+    )
     def get(self, request):
         group_by = [
             g.strip() for g in request.query_params.get("group_by", "").split(",")
@@ -75,10 +101,9 @@ class CrimeAggregateView(APIView):
                 },
                 status=400,
             )
-        crime_filter = CrimeFilter(request.query_params, queryset=Crime.objects.all())
-        if not crime_filter.is_valid():
-            return Response(crime_filter.errors, status=400)
-        return Response(aggregate_crimes(crime_filter.qs, group_by))
+        return Response(
+            aggregate_crimes(self.filter_queryset(self.get_queryset()), group_by)
+        )
 
 
 class PersonFilter(django_filters.FilterSet):

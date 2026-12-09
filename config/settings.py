@@ -262,6 +262,8 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "Mapping Violence API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "DESCRIPTION": (BASE_DIR / "api" / "description.md").read_text(),
+    "PREPROCESSING_HOOKS": ["api.schema.only_public_api"],
 }
 
 # django-ratelimit

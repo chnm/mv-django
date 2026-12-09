@@ -1,3 +1,4 @@
+from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
 
@@ -169,6 +170,7 @@ class CrimeEndpointTestCase(TestCase):
             self.client.get(self.url)
         for i in range(4):
             make_crime(number=f"N{i}")
+        cache.clear()  # the list is cached for 5 minutes
         with self.assertNumQueries(8):
             self.client.get(self.url)
 
@@ -377,3 +379,28 @@ class ReferenceEndpointTestCase(TestCase):
         self.assertEqual(
             set(rec), {"id", "name", "definition", "category", "subcategory"}
         )
+
+
+class SchemaQualityTestCase(TestCase):
+    def test_schema_validates(self):
+        import tempfile
+
+        from django.core.management import call_command
+
+        with tempfile.NamedTemporaryFile(suffix=".yaml") as f:
+            call_command(
+                "spectacular", "--validate", "--fail-on-warn", "--file", f.name
+            )
+
+    def test_schema_lists_filters(self):
+        schema = self.client.get(reverse("api-schema"), {"format": "json"}).json()
+        params = {
+            p["name"] for p in schema["paths"]["/api/v1/crimes/"]["get"]["parameters"]
+        }
+        self.assertTrue({"status", "offense_category", "page_size"} <= params)
+        agg = schema["paths"]["/api/v1/crimes/aggregate/"]["get"]["parameters"]
+        self.assertIn("group_by", {p["name"] for p in agg})
+
+    def test_description_has_license_placeholder(self):
+        content = self.client.get(reverse("api-schema")).content
+        self.assertIn(b"Data license: to be determined", content)
