@@ -440,3 +440,12 @@ class ReviewFixesTestCase(TestCase):
         data = json.loads(response.content)
         self.assertEqual(data["type"], "FeatureCollection")
         self.assertEqual(data["features"][0]["properties"]["id"], crime.id)
+
+
+class NoAuthTestCase(TestCase):
+    def test_schema_has_no_security_schemes(self):
+        schema = self.client.get(reverse("api-schema"), {"format": "json"}).json()
+        self.assertNotIn("securitySchemes", schema.get("components", {}))
+        # [{}] is OpenAPI for "no authentication required"
+        security = schema["paths"]["/api/v1/crimes/"]["get"].get("security", [{}])
+        self.assertEqual(security, [{}])
