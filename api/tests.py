@@ -11,3 +11,175 @@ class SchemaDocsTestCase(TestCase):
     def test_docs_page_renders(self):
         response = self.client.get(reverse("api-docs"))
         self.assertEqual(response.status_code, 200)
+
+
+from decimal import Decimal
+
+from locations.models import City, Location
+from mapping_violence.filters import CrimeFilter
+from mapping_violence.models import (
+    Crime,
+    CrimeImage,
+    Person,
+    Weapon,
+    Witness,
+)
+
+FORBIDDEN_KEYS = {
+    "assigned_to",
+    "input_by",
+    "updated_by",
+    "import_batch",
+    "date_of_entry",
+    "status_logs",
+    "notes",
+}
+
+
+def make_crime(**overrides):
+    """City → Location → Crime with 2 victims, 1 perpetrator, 2 weapons,
+    1 witness and 1 image."""
+    city, _ = City.objects.get_or_create(
+        name="Bologna",
+        defaults={
+            "country": "Italy",
+            "latitude": Decimal("44.4949"),
+            "longitude": Decimal("11.3426"),
+        },
+    )
+    location, _ = Location.objects.get_or_create(
+        name="Piazza Maggiore",
+        city=city,
+        defaults={
+            "latitude": Decimal("44.4938"),
+            "longitude": Decimal("11.3430"),
+            "urban_rural": "urban",
+        },
+    )
+    fields = {
+        "number": "B-1",
+        "crime": "stabbing",
+        "year": "1580",
+        "status": "done",
+        "address": location,
+    }
+    fields.update(overrides)
+    crime = Crime.objects.create(**fields)
+    v1 = Person.objects.create(first_name="Anna", last_name="Falier", gender="F")
+    v2 = Person.objects.create(first_name="Marco", last_name="Bon", gender="M")
+    p1 = Person.objects.create(first_name="Zuane", last_name="Moro", gender="M")
+    crime.victim.add(v1, v2)
+    crime.perpetrator.add(p1)
+    w1 = Weapon.objects.create(name="Sword", weapon_category="blade")
+    w2 = Weapon.objects.create(name="Pistol", weapon_category="firearm")
+    crime.weapon.add(w1, w2)
+    Witness.objects.create(name=v1, crime=crime, claims="saw it", notes="secret")
+    # a stored file name is enough for .url; avoids writing to MEDIA_ROOT
+    CrimeImage.objects.create(
+        crime=crime, image="crime_images/x.gif", caption="folio 1"
+    )
+    return crime
+
+
+def walk_keys(obj):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            yield k
+            yield from walk_keys(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from walk_keys(v)
+
+
+class CrimeEndpointTestCase(TestCase):
+    url = "/api/v1/crimes/"
+
+    def test_list_returns_paginated_results(self):
+        make_crime()
+        data = self.client.get(self.url).json()
+        self.assertEqual(set(data), {"count", "next", "previous", "results"})
+
+    def test_record_shape(self):
+        make_crime()
+        rec = self.client.get(self.url).json()["results"][0]
+        self.assertEqual(len(rec["victims"]), 2)
+        self.assertEqual(set(rec["victims"][0]), {"id", "name", "gender"})
+        self.assertEqual(
+            set(rec["weapons"][0]), {"id", "name", "category", "subcategory"}
+        )
+        self.assertEqual(rec["location"]["precision"], "precise")
+        self.assertEqual(rec["status"], "done")
+        self.assertEqual(rec["witnesses"][0]["claims"], "saw it")
+        self.assertEqual(rec["images"][0]["caption"], "folio 1")
+
+    def test_detail(self):
+        crime = make_crime()
+        rec = self.client.get(f"{self.url}{crime.id}/").json()
+        self.assertEqual(rec["id"], crime.id)
+
+    def test_forbidden_fields_absent(self):
+        make_crime()
+        rec = self.client.get(self.url).json()["results"][0]
+        self.assertFalse(FORBIDDEN_KEYS & set(walk_keys(rec)))
+
+    def test_city_fallback_coordinates(self):
+        city = City.objects.create(
+            name="Modena", latitude=Decimal("44.6471"), longitude=Decimal("10.9250")
+        )
+        loc = Location.objects.create(name="Somewhere", city=city)
+        Crime.objects.create(address=loc)
+        loc_json = self.client.get(self.url).json()["results"][0]["location"]
+        self.assertEqual(loc_json["latitude"], 44.6471)
+        self.assertEqual(loc_json["longitude"], 10.925)
+        self.assertEqual(loc_json["precision"], "city")
+
+    def test_null_location(self):
+        Crime.objects.create()
+        rec = self.client.get(self.url).json()["results"][0]
+        self.assertIsNone(rec["location"])
+
+    def test_blank_person(self):
+        crime = Crime.objects.create()
+        crime.victim.add(Person.objects.create())
+        victim = self.client.get(self.url).json()["results"][0]["victims"][0]
+        self.assertEqual(victim["name"], "")
+        self.assertIsNone(victim["gender"])
+
+    def test_page_size_all(self):
+        for i in range(3):
+            Crime.objects.create(number=str(i))
+        data = self.client.get(self.url, {"page_size": "all"}).json()
+        self.assertIsInstance(data, list)
+        self.assertEqual(len(data), 3)
+
+    def test_page_size_invalid_and_clamped(self):
+        Crime.objects.create()
+        self.assertEqual(
+            self.client.get(self.url, {"page_size": "abc"}).status_code, 200
+        )
+        self.assertEqual(
+            self.client.get(self.url, {"page_size": "99999"}).status_code, 200
+        )
+
+    def test_query_count_constant(self):
+        make_crime()
+        # count, crimes (+FKs), victims, perpetrators, weapons, witnesses,
+        # witness persons, images: constant regardless of result size
+        with self.assertNumQueries(8):
+            self.client.get(self.url)
+        for i in range(4):
+            make_crime(number=f"N{i}")
+        with self.assertNumQueries(8):
+            self.client.get(self.url)
+
+    def test_filters_match_crimefilter(self):
+        make_crime(status="done")
+        make_crime(status="triage", number="B-2")
+        for params in ({"status": "done"}, {"weapon_category": "blade"}):
+            api_ids = {
+                r["id"] for r in self.client.get(self.url, params).json()["results"]
+            }
+            expected = set(
+                CrimeFilter(params, Crime.objects.all()).qs.values_list("id", flat=True)
+            )
+            self.assertEqual(api_ids, expected)
