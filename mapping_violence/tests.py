@@ -1,4 +1,5 @@
 import csv
+import os
 from datetime import date
 from io import StringIO
 from types import SimpleNamespace
@@ -9,6 +10,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.messages.storage.fallback import FallbackStorage
 from django.core import serializers
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import TestCase
 from django.test.client import RequestFactory
 from django.urls import reverse
@@ -979,3 +981,66 @@ class CrimeFilterTestCase(TestCase):
         self.Crime.objects.create(offense_category="insult")
         hom = self.Crime.objects.create(offense_category="homicide")
         self.assertEqual(self._ids({"offense_category": "homicide"}), [hom.id])
+
+
+class CleanReferencesCommandTestCase(TestCase):
+    TSV = (
+        "source_id\tapprox_date\tfull_citation\tNote\tLink\n"
+        "ASVe.IS.1256A\t1647\t\tASVe, Inquisitori di Stato, busta 1256: Inventory\t\n"
+        "ASVe.IS.1256\t1647\t\tASVe, Inquisitori di Stato, busta 1256\t\n"
+        "UVa.MS.92.1\t\t\tUVa Law Library\t\n"
+    )
+
+    def setUp(self):
+        import tempfile
+
+        handle = tempfile.NamedTemporaryFile(
+            "w", suffix=".tsv", delete=False, encoding="utf-8"
+        )
+        handle.write(self.TSV)
+        handle.close()
+        self.path = handle.name
+        self.addCleanup(os.remove, self.path)
+
+    def _run(self, *args):
+        out = StringIO()
+        call_command("clean_references", self.path, *args, stdout=out)
+        return out.getvalue()
+
+    def _crime(self, reference):
+        return Crime.objects.create(number=reference[:20], reference=reference)
+
+    def test_dry_run_changes_nothing(self):
+        crime = self._crime("ASVe.IS.1256A_12")
+        output = self._run()
+        crime.refresh_from_db()
+        self.assertEqual(crime.reference, "ASVe.IS.1256A_12")
+        self.assertIn("1 to update", output)
+
+    def test_apply_replaces_pipes_drops_ids_and_dedupes(self):
+        crime = self._crime("ASVe.IS.1256A_12 | UVa.MS.92.1_3|ASVe.IS.1256A_40")
+        self._run("--apply")
+        crime.refresh_from_db()
+        self.assertEqual(
+            crime.reference,
+            "ASVe, Inquisitori di Stato, busta 1256: Inventory; UVa Law Library",
+        )
+
+    def test_longest_source_id_wins(self):
+        crime = self._crime("ASVe.IS.1256_7")
+        self._run("--apply")
+        crime.refresh_from_db()
+        self.assertEqual(crime.reference, "ASVe, Inquisitori di Stato, busta 1256")
+
+    def test_unknown_piece_skips_crime(self):
+        crime = self._crime("ASVe.IS.1256A_12|Some other archive")
+        output = self._run("--apply")
+        crime.refresh_from_db()
+        self.assertEqual(crime.reference, "ASVe.IS.1256A_12|Some other archive")
+        self.assertIn("unknown source(s) Some other archive", output)
+
+    def test_unrelated_references_untouched(self):
+        crime = self._crime("Ruggiero 1980, p. 12")
+        self._run("--apply")
+        crime.refresh_from_db()
+        self.assertEqual(crime.reference, "Ruggiero 1980, p. 12")
