@@ -56,7 +56,14 @@
 .rail-panel .filter-bar-group select, .rail-panel .filter-bar-group input[type="number"] { width: 100%; }
 .rail-panel .filter-bar-year { width: 100%; }
 .rail-panel .filter-bar-year .filter-bar-group { flex: 1; }
-.rail-panel .filter-bar-actions { margin-left: 0; }
+.rail-panel .filter-bar-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-self: stretch; margin: 4px 0 0; }
+.rec .rail-panel .filter-action-btn {
+  height: 40px; padding: 0 16px; border-radius: 8px; font-size: 15px; font-weight: 500;
+  background: var(--ink); border: 1px solid var(--ink); color: #fff;
+}
+.rec .rail-panel .filter-action-btn:hover { background: #000; color: #fff; }
+.rec .rail-panel .filter-action-btn.is-reset { background: var(--card); border-color: var(--chip-border); color: var(--ink); }
+.rec .rail-panel .filter-action-btn.is-reset:hover { border-color: var(--muted); }
 
 .records-main { min-width: 0; }
 
