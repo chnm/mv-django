@@ -466,8 +466,8 @@
         }
         .legend-size-circle {
             border-radius: 50%;
-            background: rgba(245, 158, 11, 0.5);
-            border: 1.5px solid #FBBF24;
+            background: rgba(164, 36, 59, 0.5);
+            border: 1.5px solid #c24a63;
         }
         .legend-size-label {
             font-size: 9px;
@@ -783,7 +783,7 @@
             if (colorBy === "fatality")   return crime.fatality ? "#ef4444" : "#22c55e";
             if (colorBy === "gender")     return GENDER_COLORS[crime[genderField + "_gender"]] || "#6b7280";
             if (colorBy === "crime_type") return getCrimeTypeColor(crime.crime);
-            return "#e6ab02";
+            return "#a4243b";
         }
 
         function jitterCoords(lat, lng, index, total) {
@@ -808,7 +808,7 @@
             let html = '';
 
             html += '<div class="legend-item">' +
-            '<span class="legend-dot" style="background:#e6ab02;border:2px solid #c99200;box-sizing:border-box;"></span>' +
+            '<span class="legend-dot" style="background:#a4243b;border:2px solid #c24a63;box-sizing:border-box;"></span>' +
             'Precise location</div>';
             html += '<div class="legend-item">' +
             '<span class="legend-dot" style="background:rgba(42,157,143,0.15);border:2px dashed #21867a;box-sizing:border-box;"></span>' +
@@ -1050,7 +1050,7 @@
                     const radius = bubbleRadius(count);
                     const latlng = [feature.geometry.coordinates[1], feature.geometry.coordinates[0]];
                     const marker = L.circleMarker(latlng, {
-                        radius, fillColor: "#e6ab02", color: "#c99200",
+                        radius, fillColor: "#a4243b", color: "#c24a63",
                         weight: 2, opacity: 1, fillOpacity: 0.65,
                         _precision: 'precise',
                     });
