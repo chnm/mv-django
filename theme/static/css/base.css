@@ -453,7 +453,7 @@ body > nav { z-index: 1100; } /* above the map and other high-z-index content */
 .site-footer__link { font-size: 0.875rem; line-height: 1.25rem; color: var(--gray-300); transition-property: var(--transition-colors); transition-timing-function: var(--ease); transition-duration: 0.2s; }
 .site-footer__account { margin-top: 2.5rem; padding-top: 1rem; padding-bottom: 1rem; border-top: 1px solid var(--gray-700); text-align: center; font-size: 0.875rem; line-height: 1.25rem; color: var(--gray-400); }
 .site-footer__account code { color: var(--gray-300); }
-.site-footer__account a { text-decoration-line: underline; }
+.site-footer__account a, .site-footer__account button { text-decoration-line: underline; }
 .site-footer__copyright { margin-top: 1rem; padding: 1rem 0; background-color: var(--gray-900); text-align: center; font-size: 0.875rem; line-height: 1.25rem; color: var(--gray-400); }
 .site-footer__copyright a { text-decoration-line: underline; }
 .site-footer__copyright a:hover { text-decoration-line: none; }

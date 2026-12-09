@@ -979,3 +979,23 @@ class CrimeFilterTestCase(TestCase):
         self.Crime.objects.create(offense_category="insult")
         hom = self.Crime.objects.create(offense_category="homicide")
         self.assertEqual(self._ids({"offense_category": "homicide"}), [hom.id])
+
+
+class AccountViewsTestCase(TestCase):
+    def test_profile_requires_login(self):
+        response = self.client.get("/accounts/profile/")
+        self.assertRedirects(
+            response,
+            f"{settings.LOGIN_URL}?next=/accounts/profile/",
+            fetch_redirect_response=False,
+        )
+
+    def test_logout_by_post(self):
+        user = get_user_model().objects.create_user("alice", password="pw")
+        self.client.force_login(user)
+        self.assertEqual(self.client.get("/accounts/profile/").status_code, 200)
+        response = self.client.post(reverse("logout"))
+        self.assertRedirects(
+            response, settings.LOGOUT_REDIRECT_URL, fetch_redirect_response=False
+        )
+        self.assertNotIn("_auth_user_id", self.client.session)

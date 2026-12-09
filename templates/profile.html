@@ -68,9 +68,12 @@
                 <a href="{% url 'password_change' %}" class="profile-action">
                   Change Password
                 </a>
-                <a href="{% url 'logout' %}" class="profile-action profile-action--danger">
-                  Log Out
-                </a>
+                <form method="post" action="{% url 'logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="profile-action profile-action--danger">
+                    Log Out
+                  </button>
+                </form>
               </div>
             </div>
           </div>
