@@ -946,3 +946,36 @@ class PersonRelationTypeNaturalKeyTestCase(TestCase):
         self.assertEqual(
             PersonRelationType.objects.get_by_natural_key("Sibling").category, "I"
         )
+
+
+class CrimeFilterTestCase(TestCase):
+    def setUp(self):
+        from mapping_violence.models import Crime, Weapon
+
+        self.Crime = Crime
+        self.blade1 = Weapon.objects.create(name="Sword", weapon_category="blade")
+        self.blade2 = Weapon.objects.create(name="Dagger", weapon_category="blade")
+
+    def _ids(self, params):
+        from mapping_violence.filters import CrimeFilter
+
+        return list(
+            CrimeFilter(params, self.Crime.objects.all()).qs.values_list(
+                "id", flat=True
+            )
+        )
+
+    def test_weapon_category_no_duplicates(self):
+        crime = self.Crime.objects.create()
+        crime.weapon.add(self.blade1, self.blade2)
+        self.assertEqual(self._ids({"weapon_category": "blade"}), [crime.id])
+
+    def test_filter_by_status(self):
+        self.Crime.objects.create(status="triage")
+        done = self.Crime.objects.create(status="done")
+        self.assertEqual(self._ids({"status": "done"}), [done.id])
+
+    def test_filter_by_offense_category(self):
+        self.Crime.objects.create(offense_category="insult")
+        hom = self.Crime.objects.create(offense_category="homicide")
+        self.assertEqual(self._ids({"offense_category": "homicide"}), [hom.id])
