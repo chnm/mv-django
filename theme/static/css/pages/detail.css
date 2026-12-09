@@ -6,8 +6,6 @@
 .case-wrap { max-width: 1440px; margin: 0 auto; padding: 0 24px; }
 @media (min-width: 1024px) { .case-wrap { padding: 0 48px; } }
 
-.rec .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-
 /* ── Top strip: back link + results pager ──────────────────────────────── */
 .case-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; margin-bottom: 28px; }
 .case-back { font-weight: 600; text-decoration: none; }
@@ -29,10 +27,7 @@
   font-size: clamp(2rem, 4vw, 3.6rem); line-height: 1.12; letter-spacing: -0.01em;
 }
 .case-pills { display: flex; flex-wrap: wrap; gap: 10px; }
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; background: var(--chip); }
 .pill .cat-dot { margin-right: 2px; }
-.pill b { font-weight: 500; }
-.pill--fatal { background: var(--fatal-bg); color: var(--fatal); }
 .case-pills .pill:has(.cat-dot--homicide), .case-pills .pill:has(.cat-dot--premeditated_homicide) { background: var(--fatal-bg); }
 
 /* ── Two columns ───────────────────────────────────────────────────────── */
@@ -42,11 +37,6 @@
 @media (min-width: 1024px) { .case-aside { margin-top: 8px; } }
 
 .case-section + .case-section { margin-top: 56px; }
-.section-head {
-  margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--rule);
-  font-size: 14px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #4a443b;
-}
-.card { border: 1px solid var(--rule); border-radius: 10px; background: var(--card); }
 
 .case-summary { font-family: var(--font-serif); font-size: 1.75rem; line-height: 1.45; }
 .case-summary--long { font-size: 1.3rem; line-height: 1.6; }
@@ -77,7 +67,7 @@
 .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
 .person { padding: 24px 26px; }
 .person__name { margin: 8px 0 6px; font-family: var(--font-serif); font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
-.person__line { margin-bottom: 4px; color: #4a443b; }
+.person__line { margin-bottom: 4px; color: var(--ink-2); }
 .person__link { display: inline-block; margin-top: 6px; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── Source + citation ─────────────────────────────────────────────────── */

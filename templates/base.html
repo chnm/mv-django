@@ -36,8 +36,7 @@
 
     <body>
         <!-- Navigation -->
-        <nav class="{% block nav_classes %}site-nav site-nav--image{% endblock %}" {% block nav_style %}style="background-image: url('{% static 'images/website_image.jpg' %}')"{% endblock %}>
-            {% block nav_overlay %}<div class="site-nav__overlay"></div>{% endblock %}
+        <nav class="{% block nav_classes %}site-nav site-nav--solid{% endblock %}">
             <div class="wrap site-nav__inner">
                 <div class="site-nav__bar">
                     <div class="site-nav__brand">
@@ -53,7 +52,7 @@
                             {% if nav_item.has_children %}
                                 <!-- Dropdown Menu -->
                                 <li class="dropdown">
-                                    <a href="{{ nav_item.page.url }}" class="nav-link nav-link--dropdown dropdown-toggle">
+                                    <a href="{{ nav_item.page.url }}" class="nav-link nav-link--underline nav-link--dropdown dropdown-toggle{% if nav_item.is_active %} is-active{% endif %}">
                                         {{ nav_item.page.title }}
                                         <svg class="nav-link__icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -84,7 +83,7 @@
                             {% else %}
                                 <!-- Regular Link -->
                                 <li>
-                                    <a href="{{ nav_item.page.url }}" class="nav-link nav-link--underline{% if request.resolver_match.url_name == nav_item.page.slug %} is-active{% endif %}">
+                                    <a href="{{ nav_item.page.url }}" class="nav-link nav-link--underline{% if nav_item.is_active %} is-active{% endif %}">
                                         {{ nav_item.page.title }}
                                     </a>
                                 </li>
@@ -117,7 +116,7 @@
                     <ul class="site-nav__mobile-list">
                         {% for nav_item in nav_data %}
                             <li>
-                                <a href="{{ nav_item.page.url }}" class="mobile-link">
+                                <a href="{{ nav_item.page.url }}" class="mobile-link{% if nav_item.is_active %} is-active{% endif %}">
                                     {{ nav_item.page.title }}
                                 </a>
                                 {% if nav_item.has_children %}

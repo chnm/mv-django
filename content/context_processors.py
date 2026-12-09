@@ -28,6 +28,9 @@ def navigation(request):
         if root_page:
             nav_pages = root_page.get_children().live().in_menu()
             nav_data = [_build_nav_tree(page, max_depth=2) for page in nav_pages]
+            for item in nav_data:
+                url = item["page"].url
+                item["is_active"] = bool(url) and request.path.startswith(url)
         else:
             nav_data = []
     except Exception:
