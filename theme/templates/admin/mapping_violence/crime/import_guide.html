@@ -43,6 +43,11 @@
             <ul class="list-disc ml-5 space-y-2 text-sm">
                 <li>CSV files should use UTF-8 encoding and retain the header row.</li>
                 <li>All columns are optional; include only information supported by the source.</li>
+                <li>
+                    Every column that holds data must use a header below (or a recognized alias). The preview stops
+                    with an error naming any unrecognized or blank-header column that contains data, so nothing is
+                    discarded silently. Empty extra columns are ignored.
+                </li>
                 <li>Use semicolons between multiple people or weapons in one cell.</li>
                 <li>The preview reports new, updated, and invalid rows before confirmation.</li>
                 <li>
