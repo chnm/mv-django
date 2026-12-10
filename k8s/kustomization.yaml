@@ -1,0 +1,126 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: mappingviolence
+
+resources:
+- app-deploy.yaml
+- https-redirect.yaml
+- netpol.yaml
+- www-redirect.yaml
+
+# Shared Django deployment: https://forge.rrchnm.internal/rrchnm-systems/k8s-django
+# Pinned by commit; bump every ref together. media goes after backup so the
+# backup includes the uploaded files.
+components:
+- https://forge.rrchnm.internal/rrchnm-systems/k8s-django//components/app?ref=dc8d0e801c0033b3702fe26f0b0bb6c75501023e
+- https://forge.rrchnm.internal/rrchnm-systems/k8s-django//components/postgres?ref=dc8d0e801c0033b3702fe26f0b0bb6c75501023e
+- https://forge.rrchnm.internal/rrchnm-systems/k8s-django//components/backup?ref=dc8d0e801c0033b3702fe26f0b0bb6c75501023e
+- https://forge.rrchnm.internal/rrchnm-systems/k8s-django//components/media?ref=dc8d0e801c0033b3702fe26f0b0bb6c75501023e
+- https://forge.rrchnm.internal/rrchnm-systems/k8s-django//components/developer-refresh?ref=dc8d0e801c0033b3702fe26f0b0bb6c75501023e
+
+# This app's own Django settings (the components set DB_*, hosts and DEBUG).
+configMapGenerator:
+- literals:
+  - WAGTAILADMIN_BASE_URL=https://earlymodernviolence.org
+  name: app-env
+  options:
+    annotations:
+      argocd.argoproj.io/sync-wave: "-2"
+
+# Comments go here, never inside a `patch: |-` body or above a `- patch:`
+# item: CI's `kustomize edit set image` copies `#` lines out of block scalars
+# as new comments on every digest pin, and hoists item comments above
+# `patches:`.
+#
+# App memory: three Gunicorn workers, and the API can render the whole dataset
+# in one response; 1Gi instead of the 512Mi component default.
+# Volume sizes are immutable after the first sync and are not enforced by
+# local-path: 4Gi for Postgres (30 MB at cutover) and 8Gi for media (11 MB at
+# cutover). Backup at 05:15 ET, clear of apiary 02:45, relec 03:15, canary
+# 03:30, ct 03:45, dissdb 04:15, petitions 04:45, whiteboard 05:00 and
+# graffitihouse 05:30. The developer copy refreshes at 06:15 ET, after that
+# backup and clear of the 05:15 and 05:45 refreshes on the same developer
+# Postgres.
+patches:
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata: { name: app }
+    spec:
+      template:
+        spec:
+          containers:
+            - name: app
+              resources:
+                limits: { memory: 1Gi }
+  target:
+    kind: Deployment
+    name: app
+- patch: |-
+    - op: replace
+      path: /spec/volumeClaimTemplates/0/spec/resources/requests/storage
+      value: 4Gi
+  target:
+    kind: StatefulSet
+    name: postgres
+- patch: |-
+    - op: replace
+      path: /spec/resources/requests/storage
+      value: 8Gi
+  target:
+    kind: PersistentVolumeClaim
+    name: media
+- patch: |-
+    - op: replace
+      path: /spec/schedule
+      value: "15 5 * * *"
+  target:
+    kind: CronJob
+    name: postgres-backup
+- patch: |-
+    - op: replace
+      path: /spec/schedule
+      value: "15 6 * * *"
+  target:
+    kind: CronJob
+    name: developer-refresh
+
+# Copy the pinned image into IMAGE_DIGEST and the developer refresh's
+# APP_IMAGE. Must live here: replacements in components run before `images:`
+# below.
+replacements:
+- source:
+    fieldPath: spec.template.spec.containers.[name=app].image
+    kind: Deployment
+    name: app
+    options:
+      delimiter: '@'
+      index: 1
+  targets:
+  - fieldPaths:
+    - spec.template.spec.containers.[name=app].env.[name=IMAGE_DIGEST].value
+    select:
+      kind: Deployment
+      name: app
+- source:
+    fieldPath: spec.template.spec.containers.[name=app].image
+    kind: Deployment
+    name: app
+  targets:
+  - fieldPaths:
+    - spec.jobTemplate.spec.template.spec.containers.[name=swap].env.[name=APP_IMAGE].value
+    select:
+      kind: CronJob
+      name: developer-refresh
+
+# Two entries on purpose: `app` -> the real name, then the real name -> its
+# digest. CI (chnm/.github update-deploy-digests) pins with
+# `kustomize edit set image` and only updates an entry named after the real
+# image. Keep that the only `digest:` line; the first main build replaces
+# this placeholder.
+images:
+- name: app
+  newName: oci.rrchnm.internal/rrchnm/mapping-violence
+- digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+  name: oci.rrchnm.internal/rrchnm/mapping-violence

@@ -1,0 +1,17 @@
+---
+# k8s-django's isolation policy allows only DNS + same-namespace egress.
+# Saving a location in the admin geocodes it through Nominatim.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: geocoding-egress
+  annotations: { argocd.argoproj.io/sync-wave: "-2" }
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app: app
+  egress:
+    - toFQDNs:
+        - { matchName: nominatim.openstreetmap.org }
+      toPorts:
+        - ports: [{ port: "443", protocol: TCP }]

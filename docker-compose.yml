@@ -19,7 +19,7 @@ services:
       - DB_PORT=5432
       - DB_NAME=mapping_violence
       - DB_USER=mapping_violence
-      - DB_PASSWORD=password
+      - DB_PASS=password
       - ALLAUTH_ORCID_CLIENT_ID=PLACEHOLDER
       - ALLAUTH_ORCID_CLIENT_SECRET=PLACEHOLDER
       - ALLAUTH_GITHUB_CLIENT_ID=PLACEHOLDER
@@ -32,8 +32,8 @@ services:
       - OBJ_STORAGE_BUCKET_NAME=PLACEHOLDER
       - OBJ_STORAGE_ENDPOINT_URL=https://dev.obj.rrchnm.org
     command: >
-        sh -c "uv run manage.py migrate &&
-               uv run manage.py runserver 0.0.0.0:8000"
+        sh -c "python manage.py migrate &&
+               python manage.py runserver 0.0.0.0:8000"
     depends_on:
       db:
         condition: service_healthy

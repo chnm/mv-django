@@ -1,9 +1,9 @@
-import debug_toolbar
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 from django.views.generic import TemplateView
+from django.views.static import serve
 from wagtail import urls as wagtail_urls
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.documents import urls as wagtaildocs_urls
@@ -55,10 +55,14 @@ urlpatterns = [
     path("accounts/profile/", TemplateView.as_view(template_name="profile.html")),
     path("health/", health, name="health"),
     path("schema-viewer/", include("schema_viewer.urls")),
+    # `static()` is a no-op without DEBUG; media on a volume is served by
+    # Django in production too.
+    re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
     # Wagtail pages - must be last to act as catch-all
     path("", include(wagtail_urls)),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+]
 
+if settings.DEBUG_TOOLBAR:
+    urlpatterns = [path("__debug__/", include("debug_toolbar.urls"))] + urlpatterns
 if settings.DEBUG:
-    urlpatterns = [path("__debug__/", include(debug_toolbar.urls))] + urlpatterns
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

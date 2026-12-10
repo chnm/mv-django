@@ -15,3 +15,6 @@ compose.yml
 compose.yaml
 compose.yml.j2
 compose.yaml.j2
+
+.venv/
+k8s/

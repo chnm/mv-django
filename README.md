@@ -80,6 +80,15 @@ uv run manage.py loaddata fixtures/weapon_types.json
 uv run manage.py runserver
 ```
 
+## Deployment
+
+Production is <https://earlymodernviolence.org> on the RRCHNM k0s cluster. A
+push to `main` builds the image, pins its digest in `k8s/kustomization.yaml`,
+and Argo CD deploys the `k8s/` overlay, built from the shared
+[k8s-django](https://forge.rrchnm.internal/rrchnm-systems/k8s-django)
+components. PostgreSQL and the uploaded media are backed up nightly, and a
+sanitized copy of the database is refreshed nightly for developers.
+
 ## Development
 
 ### Code Style
