@@ -1,0 +1,18 @@
+---
+# This app's deployment parameters, read by the rrchnm-systems/k8s-django
+# components (keys documented in that repo's README). Not name-hashed: the
+# components' restore Job references it by name.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-deploy
+  annotations: { argocd.argoproj.io/sync-wave: "-2" }
+data:
+  APP: mappingviolence
+  FQDN: earlymodernviolence.org
+  DB_NAME: mappingviolence
+  DB_USER: mappingviolence
+  APP_SECRET: eso/mappingviolence
+  RESTIC_REPO: earlymodernviolence.org
+  RESTIC_SECRET: eso/restic-mappingviolence
+  DEVELOPER_APP: mappingviolence

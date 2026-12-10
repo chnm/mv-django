@@ -321,7 +321,7 @@ make preview     # http://localhost:8000
 **Production:**
 - Static files collected with `make collectstatic` → served by WhiteNoise
 - Media files served from local `mediafiles/` or S3-compatible object storage (set `OBJ_STORAGE` env var)
-- No specific deployment platform is configured in the repo; deploy as a standard Django WSGI app
+- Production runs on the RRCHNM k0s cluster from the `k8s/` overlay (Gunicorn, WSGI); see the README's Deployment section
 
 ### Testing Approach
 

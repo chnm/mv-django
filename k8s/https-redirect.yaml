@@ -1,0 +1,28 @@
+---
+# Plain HTTP on the public Gateway answers 404 for a host with no route on its
+# http listener. Redirect it to HTTPS, as the other public sites do. www goes
+# straight to the apex here instead of a second hop through www-redirect.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: https-redirect
+  annotations: { argocd.argoproj.io/sync-wave: "2" }
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io   # explicit (API-server default) so Argo doesn't perma-diff
+      kind: Gateway
+      name: public
+      namespace: platform
+      sectionName: http
+  hostnames:
+    - earlymodernviolence.org
+    - www.earlymodernviolence.org
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: / }
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: earlymodernviolence.org
+            statusCode: 301
