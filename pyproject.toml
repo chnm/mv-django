@@ -22,6 +22,7 @@ dependencies = [
     "drf-spectacular>=0.30.0",
     "edtf>=5.0.0",
     "geopy>=2.4.1",
+    "gunicorn>=25",
     "pillow>=11.3.0",
     "psycopg2-binary>=2.9.11",
     "python-dotenv>=1.2.1",

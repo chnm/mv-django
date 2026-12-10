@@ -2,6 +2,7 @@ import csv
 from datetime import date
 from io import StringIO
 from types import SimpleNamespace
+from unittest import mock
 
 from django.conf import settings
 from django.contrib import admin
@@ -11,7 +12,8 @@ from django.core import serializers
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.test.client import RequestFactory
-from django.urls import reverse
+from django.urls import resolve, reverse
+from django.views.static import serve
 from tablib import Dataset
 
 from locations.models import City, Location
@@ -979,3 +981,41 @@ class CrimeFilterTestCase(TestCase):
         self.Crime.objects.create(offense_category="insult")
         hom = self.Crime.objects.create(offense_category="homicide")
         self.assertEqual(self._ids({"offense_category": "homicide"}), [hom.id])
+
+
+class HealthCheckTests(TestCase):
+    def test_ok_when_database_is_migrated(self):
+        response = self.client.get("/health/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "ok")
+
+    def test_503_when_database_is_unavailable(self):
+        with (
+            mock.patch("mapping_violence.views._migrated", False),
+            mock.patch(
+                "mapping_violence.views.connection.ensure_connection",
+                side_effect=Exception("connection refused"),
+            ),
+        ):
+            response = self.client.get("/health/")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"], "database unavailable")
+
+    def test_503_when_migrations_are_pending(self):
+        with (
+            mock.patch("mapping_violence.views._migrated", False),
+            mock.patch(
+                "mapping_violence.views.MigrationExecutor.migration_plan",
+                return_value=[("pending", False)],
+            ),
+        ):
+            response = self.client.get("/health/")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"], "migrations pending")
+
+    def test_media_route_exists_without_debug(self):
+        # `static()` adds the route only under DEBUG; production needs it too.
+        self.assertIs(resolve("/media/images/example.jpg").func, serve)

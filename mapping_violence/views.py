@@ -1,5 +1,7 @@
 import csv
 
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from django.db.models import Q
 from django.http import JsonResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, render
@@ -201,5 +203,25 @@ def crime_export_csv(request):
     return response
 
 
+# Migrations ship with the image, so once applied they stay applied for this
+# process; skip rebuilding the migration graph on every probe.
+_migrated = False
+
+
 def health(request):
+    """503 until the database is reachable and fully migrated."""
+    global _migrated
+    try:
+        connection.ensure_connection()
+        if not _migrated:
+            executor = MigrationExecutor(connection)
+            if executor.migration_plan(executor.loader.graph.leaf_nodes()):
+                return _unhealthy("migrations pending")
+            _migrated = True
+    except Exception:
+        return _unhealthy("database unavailable")
     return JsonResponse({"status": "ok", "code": 200})
+
+
+def _unhealthy(detail):
+    return JsonResponse({"status": "error", "code": 503, "detail": detail}, status=503)
